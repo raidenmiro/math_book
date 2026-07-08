@@ -1,4 +1,5 @@
 import DefaultTheme from 'vitepress/theme'
+import './custom.css'
 import Insight from './components/Insight.vue'
 import FunctionPlot from './components/FunctionPlot.vue'
 import Quiz from './components/Quiz.vue'
@@ -6,6 +7,18 @@ import UnitCircle from './components/UnitCircle.vue'
 import RadianDemo from './components/RadianDemo.vue'
 import AngleIllustration from './components/AngleIllustration.vue'
 import TrigWaveExplorer from './components/TrigWaveExplorer.vue'
+import VectorPlayground from './components/VectorPlayground.vue'
+import VectorArithmetic from './components/VectorArithmetic.vue'
+import VectorScaling from './components/VectorScaling.vue'
+import DotProductExplorer from './components/DotProductExplorer.vue'
+import MathTip from './components/MathTip.vue'
+import NotationTable from './components/NotationTable.vue'
+import VectorTour from './components/VectorTour.vue'
+import Vector3D from './components/Vector3D.vue'
+import NormExplorer from './components/NormExplorer.vue'
+import UnitVectorExplorer from './components/UnitVectorExplorer.vue'
+import BasisDecomposition from './components/BasisDecomposition.vue'
+import Basis3D from './components/Basis3D.vue'
 
 export default {
   extends: DefaultTheme,
@@ -17,5 +30,17 @@ export default {
     app.component('RadianDemo', RadianDemo)
     app.component('AngleIllustration', AngleIllustration)
     app.component('TrigWaveExplorer', TrigWaveExplorer)
+    app.component('VectorPlayground', VectorPlayground)
+    app.component('VectorArithmetic', VectorArithmetic)
+    app.component('VectorScaling', VectorScaling)
+    app.component('DotProductExplorer', DotProductExplorer)
+    app.component('MathTip', MathTip)
+    app.component('NotationTable', NotationTable)
+    app.component('VectorTour', VectorTour)
+    app.component('Vector3D', Vector3D)
+    app.component('NormExplorer', NormExplorer)
+    app.component('UnitVectorExplorer', UnitVectorExplorer)
+    app.component('BasisDecomposition', BasisDecomposition)
+    app.component('Basis3D', Basis3D)
   },
 }

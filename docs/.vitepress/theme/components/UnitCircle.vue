@@ -186,7 +186,7 @@ const sinLabelPos = computed(() => {
 
 const angleLabelPos = computed(() => {
   const a = normalizedAngle.value
-  if (a < 5 || a > 355) return { x: 222, y: 168 }
+  if (a < 5) return { x: 242, y: 200 }
   const halfRad = radians.value / 2
   const labelR = 62
   return {

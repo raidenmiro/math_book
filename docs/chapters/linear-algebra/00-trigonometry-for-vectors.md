@@ -381,9 +381,3 @@ $$
 ## Задания
 
 <Quiz lessonId="linear-algebra/trigonometry-for-vectors" />
-
----
-
-## Что дальше
-
-- [Векторы →](./01-vectors)
