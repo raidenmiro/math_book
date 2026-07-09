@@ -1,24 +1,24 @@
 <template>
-  <figure class="tw">
-    <figcaption v-if="label" class="tw-caption">{{ label }}</figcaption>
+  <figure class="ig-figure tw">
+    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
 
-    <div class="tw-metrics">
-      <div class="tw-metric tw-cos-metric">
-        <div class="tw-metric-name">cos θ &mdash; координата x</div>
-        <div class="tw-metric-val">{{ cosDisplay }}</div>
+    <div class="ig-metrics">
+      <div class="ig-metric tw-cos-metric">
+        <div class="ig-metric-name">cos θ &mdash; координата x</div>
+        <div class="ig-metric-val">{{ cosDisplay }}</div>
       </div>
-      <div class="tw-metric tw-sin-metric">
-        <div class="tw-metric-name">sin θ &mdash; координата y</div>
-        <div class="tw-metric-val">{{ sinDisplay }}</div>
+      <div class="ig-metric tw-sin-metric">
+        <div class="ig-metric-name">sin θ &mdash; координата y</div>
+        <div class="ig-metric-val">{{ sinDisplay }}</div>
       </div>
     </div>
 
     <div class="tw-svg-wrap">
       <svg
         ref="svgEl"
-        class="tw-svg"
+        class="ig-canvas ig-canvas--aim tw-svg"
         viewBox="0 0 740 360"
-        style="touch-action: none; cursor: crosshair"
+        aria-label="Единичная окружность и волны косинуса и синуса"
         @pointerdown="startDrag"
         @pointermove="onDrag"
         @pointerup="stopDrag"
@@ -103,24 +103,23 @@
       </svg>
     </div>
 
-    <div class="tw-controls">
-      <div class="tw-slider-row">
-        <span class="tw-lbl">Угол θ</span>
+    <div class="ig-controls">
+      <div class="ig-sliderline">
+        <span class="ig-slider-name">Угол θ</span>
         <input
           v-model.number="angle"
           type="range"
           min="0"
           max="360"
           step="1"
-          class="tw-slider"
+          class="ig-slider"
           aria-label="Угол θ в градусах"
         />
-        <span class="tw-angle-val">{{ displayAngle }}°</span>
+        <span class="ig-slider-value">{{ displayAngle }}°</span>
       </div>
-      <div class="tw-btns">
-        <button v-for="p in presets" :key="p" type="button" @click="angle = p">{{ p }}°</button>
-      </div>
+      <button v-for="p in presets" :key="p" type="button" class="ig-btn" @click="angle = p">{{ p }}°</button>
     </div>
+    <p class="ig-hint">Точку на окружности можно двигать прямо на графике.</p>
   </figure>
 </template>
 
@@ -227,61 +226,20 @@ const sinWavePath = computed(() => wavePath(Math.sin))
 </script>
 
 <style scoped>
-.tw { margin: 1.75rem 0; }
+.tw-cos-metric .ig-metric-name,
+.tw-cos-metric .ig-metric-val { color: var(--vp-c-green-1); }
 
-.tw-caption {
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
-  font-style: italic;
-  margin-bottom: 0.75rem;
-}
+.tw-sin-metric .ig-metric-name,
+.tw-sin-metric .ig-metric-val { color: var(--vp-c-indigo-1); }
 
-.tw-metrics {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.tw-metric {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-}
-
-.tw-metric-name {
-  font-size: 0.78rem;
-  margin-bottom: 0.2rem;
-  opacity: 0.75;
-}
-
-.tw-metric-val {
-  font-size: 2rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.tw-cos-metric .tw-metric-name,
-.tw-cos-metric .tw-metric-val { color: var(--vp-c-green-1); }
-
-.tw-sin-metric .tw-metric-name,
-.tw-sin-metric .tw-metric-val { color: var(--vp-c-indigo-1); }
-
+/* широкая сцена: на узких экранах скроллится, а не сжимается */
 .tw-svg-wrap {
   overflow-x: auto;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 .tw-svg {
   min-width: 500px;
-  width: 100%;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  display: block;
 }
 
 /* Connecting sin line */
@@ -326,58 +284,4 @@ const sinWavePath = computed(() => wavePath(Math.sin))
 .cos-dot { fill: var(--vp-c-green-1); stroke: var(--vp-c-bg-soft); stroke-width: 2; }
 .sin-dot { fill: var(--vp-c-indigo-1); stroke: var(--vp-c-bg-soft); stroke-width: 2; }
 
-/* Controls */
-.tw-controls { margin-top: 0.75rem; }
-
-.tw-slider-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.tw-lbl {
-  color: var(--vp-c-text-2);
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-
-.tw-slider {
-  flex: 1;
-  accent-color: var(--vp-c-brand-1);
-}
-
-.tw-angle-val {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--vp-c-text-1);
-  min-width: 3.5em;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.tw-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.5rem;
-}
-
-.tw-btns button {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  color: var(--vp-c-text-1);
-  cursor: pointer;
-  font-size: 0.85rem;
-  padding: 0.3rem 0.55rem;
-}
-
-.tw-btns button:hover {
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
-}
-
-@media (max-width: 540px) {
-  .tw-metrics { grid-template-columns: 1fr; }
-}
 </style>

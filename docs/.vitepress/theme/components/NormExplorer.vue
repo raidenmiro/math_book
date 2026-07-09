@@ -1,14 +1,13 @@
 <template>
-  <figure class="norm-explorer">
-    <figcaption v-if="label" class="ne-label">{{ label }}</figcaption>
+  <figure class="ig-figure norm-explorer">
+    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
 
-    <div class="ne-layout">
+    <div class="ig-layout">
       <svg
         ref="svgEl"
-        class="ne-svg"
+        class="ig-canvas ig-canvas--drag"
         viewBox="0 0 360 360"
         :aria-label="`Вектор (${fmt(vx)}, ${fmt(vy)}) и его нормы L1, L2, L∞`"
-        style="touch-action: none; cursor: grab"
         @pointerdown="startDrag"
         @pointermove="onDrag"
         @pointerup="stopDrag"
@@ -24,6 +23,14 @@
         />
         <line class="axis" x1="30" y1="180" x2="330" y2="180" />
         <line class="axis" x1="180" y1="30" x2="180" y2="330" />
+        <text
+          v-for="t in ticks" :key="'tnx' + t"
+          class="tick-num" :x="toPx(t)" y="194" text-anchor="middle"
+        >{{ fmt(t) }}</text>
+        <text
+          v-for="t in ticks" :key="'tny' + t"
+          class="tick-num" x="172" :y="toPy(t) + 3" text-anchor="end"
+        >{{ fmt(t) }}</text>
 
         <!-- «окружность» выбранной нормы через конец вектора -->
         <polygon v-if="mode === 'l1' && r1 > 0" class="iso iso-l1" :points="diamondPoints" />
@@ -59,16 +66,16 @@
       </svg>
 
       <div class="ne-side">
-        <div class="ne-values">
-          <div class="value-row l1-row" :class="{ active: mode === 'l1' }">
+        <div class="ig-panel">
+          <div class="ig-stat l1-row" :class="{ active: mode === 'l1' }">
             <span>‖v‖₁ = |x| + |y|</span>
             <strong>{{ fmt(r1) }}</strong>
           </div>
-          <div class="value-row l2-row" :class="{ active: mode === 'l2' }">
+          <div class="ig-stat l2-row" :class="{ active: mode === 'l2' }">
             <span>‖v‖₂ = √(x² + y²)</span>
             <strong>{{ fmt(r2) }}</strong>
           </div>
-          <div class="value-row linf-row" :class="{ active: mode === 'linf' }">
+          <div class="ig-stat linf-row" :class="{ active: mode === 'linf' }">
             <span>‖v‖∞ = max(|x|, |y|)</span>
             <strong>{{ fmt(rInf) }}</strong>
           </div>
@@ -77,7 +84,7 @@
         <div class="ne-controls">
           <button
             v-for="m in modes" :key="m.id"
-            type="button" :class="['mode-' + m.id, { active: mode === m.id }]"
+            type="button" :class="['ig-btn', 'mode-' + m.id, { active: mode === m.id }]"
             @click="mode = m.id"
           >
             {{ m.title }}
@@ -87,6 +94,7 @@
         <p class="ne-hint">{{ activeMode.hint }}</p>
       </div>
     </div>
+    <p class="ig-hint">Стрелку можно двигать — тяните её прямо на графике.</p>
   </figure>
 </template>
 
@@ -361,42 +369,6 @@ function fmt(v: number) {
 </script>
 
 <style scoped>
-.norm-explorer {
-  margin: 1.75rem 0;
-}
-
-.ne-label {
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
-  font-style: italic;
-  margin-bottom: 0.5rem;
-}
-
-.ne-layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(190px, 260px);
-  gap: 1rem;
-  align-items: center;
-}
-
-.ne-svg {
-  width: 100%;
-  max-width: 460px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-}
-
-.grid-line {
-  stroke: var(--vp-c-divider);
-  stroke-width: 1;
-}
-
-.axis {
-  stroke: var(--vp-c-text-3);
-  stroke-width: 1.5;
-}
-
 .iso {
   fill: none;
   stroke-width: 2;
@@ -452,24 +424,8 @@ circle.walk-linf { fill: var(--vp-c-warning-1); }
   fill: var(--vp-c-brand-1);
 }
 
-.origin {
-  fill: var(--vp-c-text-2);
-}
-
 .handle {
   fill: var(--vp-c-brand-1);
-  stroke: var(--vp-c-bg);
-  stroke-width: 2;
-  cursor: grab;
-}
-
-.handle:active {
-  cursor: grabbing;
-}
-
-.axis-label {
-  fill: var(--vp-c-text-2);
-  font-size: 13px;
 }
 
 .coord-label {
@@ -486,38 +442,13 @@ circle.walk-linf { fill: var(--vp-c-warning-1); }
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  min-width: 0;
 }
 
-.ne-values {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 0.75rem 0.9rem;
-}
-
-.value-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-  padding: 0.45rem 0.35rem;
-  border-radius: 4px;
-}
-
-.value-row:last-child {
-  border-bottom: 0;
-}
-
-.value-row span {
-  color: var(--vp-c-text-2);
-}
-
-.value-row strong {
-  font-weight: 600;
-}
-
-.value-row.active {
+.ig-stat.active {
   background: var(--vp-c-default-soft);
+  border-radius: 4px;
+  padding-inline: 0.35rem;
 }
 
 .l1-row.active span,
@@ -533,27 +464,21 @@ circle.walk-linf { fill: var(--vp-c-warning-1); }
   gap: 0.4rem;
 }
 
-.ne-controls button {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  color: var(--vp-c-text-1);
-  cursor: pointer;
-  font-size: 0.85rem;
-  padding: 0.3rem 0.55rem;
-}
-
-.ne-controls button.mode-l1.active {
+/* режимы подсвечиваются своим цветом, а не брендовым */
+.ne-controls .ig-btn.mode-l1.active {
+  background: var(--vp-c-green-soft);
   border-color: var(--vp-c-green-1);
   color: var(--vp-c-green-1);
 }
 
-.ne-controls button.mode-l2.active {
+.ne-controls .ig-btn.mode-l2.active {
+  background: var(--vp-c-brand-soft);
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-brand-1);
 }
 
-.ne-controls button.mode-linf.active {
+.ne-controls .ig-btn.mode-linf.active {
+  background: var(--vp-c-yellow-soft);
   border-color: var(--vp-c-warning-1);
   color: var(--vp-c-warning-1);
 }
@@ -563,15 +488,5 @@ circle.walk-linf { fill: var(--vp-c-warning-1); }
   font-size: 0.85rem;
   line-height: 1.45;
   margin: 0;
-}
-
-@media (max-width: 720px) {
-  .ne-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .ne-svg {
-    max-width: none;
-  }
 }
 </style>

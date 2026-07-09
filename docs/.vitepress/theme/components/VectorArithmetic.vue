@@ -1,14 +1,13 @@
 <template>
-  <figure class="vector-arithmetic">
-    <figcaption v-if="label" class="va-label">{{ label }}</figcaption>
+  <figure class="ig-figure vector-arithmetic">
+    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
 
-    <div class="va-layout">
+    <div class="ig-layout">
       <svg
         ref="svgEl"
-        class="va-svg"
+        class="ig-canvas ig-canvas--drag"
         viewBox="0 0 360 360"
         :aria-label="`Сумма и разность векторов a = (${a.x}, ${a.y}) и b = (${b.x}, ${b.y})`"
-        style="touch-action: none; cursor: grab"
         @pointerdown="startDrag"
         @pointermove="onDrag"
         @pointerup="stopDrag"
@@ -24,6 +23,14 @@
         />
         <line class="axis" x1="30" y1="180" x2="330" y2="180" />
         <line class="axis" x1="180" y1="30" x2="180" y2="330" />
+        <text
+          v-for="t in ticks" :key="'tnx' + t"
+          class="tick-num" :x="toPx(t)" y="194" text-anchor="middle"
+        >{{ fmt(t) }}</text>
+        <text
+          v-for="t in ticks" :key="'tny' + t"
+          class="tick-num" x="172" :y="toPy(t) + 3" text-anchor="end"
+        >{{ fmt(t) }}</text>
 
         <!-- ghost: b, перенесённый в конец a (сложение) -->
         <g v-if="mode === 'add'">
@@ -58,20 +65,20 @@
         <text v-else class="result-label" :x="labelD.x" :y="labelD.y" text-anchor="middle">a − b</text>
       </svg>
 
-      <div class="va-values">
-        <div class="value-row a-row">
+      <div class="ig-panel">
+        <div class="ig-stat a-row">
           <span>a</span>
           <strong>({{ fmt(a.x) }}, {{ fmt(a.y) }})</strong>
         </div>
-        <div class="value-row b-row">
+        <div class="ig-stat b-row">
           <span>b</span>
           <strong>({{ fmt(b.x) }}, {{ fmt(b.y) }})</strong>
         </div>
-        <div class="value-row result-row">
+        <div class="ig-stat result-row">
           <span>{{ mode === 'add' ? 'a + b' : 'a − b' }}</span>
           <strong>({{ fmt(result.x) }}, {{ fmt(result.y) }})</strong>
         </div>
-        <p class="va-hint">
+        <p class="ig-note">
           {{ mode === 'add'
             ? 'Пунктир — те же векторы, перенесённые параллельно: два пути в одну точку.'
             : 'a − b — стрелка из конца b в конец a: то, что нужно прибавить к b, чтобы получить a.' }}
@@ -79,10 +86,11 @@
       </div>
     </div>
 
-    <div class="va-controls">
-      <button type="button" :class="{ active: mode === 'add' }" @click="mode = 'add'">a + b</button>
-      <button type="button" :class="{ active: mode === 'sub' }" @click="mode = 'sub'">a − b</button>
+    <div class="ig-controls">
+      <button type="button" class="ig-btn" :class="{ active: mode === 'add' }" @click="mode = 'add'">a + b</button>
+      <button type="button" class="ig-btn" :class="{ active: mode === 'sub' }" @click="mode = 'sub'">a − b</button>
     </div>
+    <p class="ig-hint">Обе стрелки можно двигать — тяните их прямо на графике.</p>
   </figure>
 </template>
 
@@ -228,42 +236,6 @@ function fmt(v: number) {
 </script>
 
 <style scoped>
-.vector-arithmetic {
-  margin: 1.75rem 0;
-}
-
-.va-label {
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
-  font-style: italic;
-  margin-bottom: 0.5rem;
-}
-
-.va-layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(180px, 240px);
-  gap: 1rem;
-  align-items: center;
-}
-
-.va-svg {
-  width: 100%;
-  max-width: 460px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-}
-
-.grid-line {
-  stroke: var(--vp-c-divider);
-  stroke-width: 1;
-}
-
-.axis {
-  stroke: var(--vp-c-text-3);
-  stroke-width: 1.5;
-}
-
 .vec-a {
   stroke: var(--vp-c-brand-1);
   stroke-width: 4;
@@ -308,31 +280,12 @@ function fmt(v: number) {
   fill: var(--vp-c-warning-1);
 }
 
-.origin {
-  fill: var(--vp-c-text-2);
-}
-
-.handle {
-  stroke: var(--vp-c-bg);
-  stroke-width: 2;
-  cursor: grab;
-}
-
-.handle:active {
-  cursor: grabbing;
-}
-
 .handle-a {
   fill: var(--vp-c-brand-1);
 }
 
 .handle-b {
   fill: var(--vp-c-green-1);
-}
-
-.axis-label {
-  fill: var(--vp-c-text-2);
-  font-size: 13px;
 }
 
 .vec-a-label,
@@ -359,35 +312,6 @@ function fmt(v: number) {
   fill: var(--vp-c-warning-1);
 }
 
-.va-values {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 1rem;
-}
-
-.value-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-  padding: 0.55rem 0;
-}
-
-.value-row:first-child {
-  padding-top: 0;
-}
-
-.value-row span {
-  color: var(--vp-c-text-2);
-}
-
-.value-row strong {
-  color: var(--vp-c-text-1);
-  font-weight: 600;
-  text-align: right;
-}
-
 .a-row span,
 .a-row strong {
   color: var(--vp-c-brand-1);
@@ -401,50 +325,5 @@ function fmt(v: number) {
 .result-row span,
 .result-row strong {
   color: var(--vp-c-warning-1);
-}
-
-.va-hint {
-  color: var(--vp-c-text-2);
-  font-size: 0.82rem;
-  line-height: 1.4;
-  margin: 0.6rem 0 0;
-}
-
-.va-controls {
-  display: flex;
-  gap: 0.4rem;
-  margin-top: 0.75rem;
-}
-
-.va-controls button {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  color: var(--vp-c-text-1);
-  cursor: pointer;
-  font-size: 0.85rem;
-  padding: 0.3rem 0.7rem;
-}
-
-.va-controls button:hover {
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
-}
-
-.va-controls button.active {
-  background: var(--vp-c-brand-soft);
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
-  font-weight: 600;
-}
-
-@media (max-width: 720px) {
-  .va-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .va-svg {
-    max-width: none;
-  }
 }
 </style>

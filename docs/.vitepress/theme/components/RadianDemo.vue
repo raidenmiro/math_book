@@ -1,14 +1,14 @@
 <template>
-  <figure class="radian-demo">
-    <figcaption v-if="label" class="caption">{{ label }}</figcaption>
+  <figure class="ig-figure radian-demo">
+    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
 
-    <div class="demo-layout">
+    <div class="ig-layout rd-layout">
       <!-- Circle -->
       <svg
         ref="svgEl"
-        class="demo-svg"
+        class="ig-canvas ig-canvas--aim"
         viewBox="0 0 320 320"
-        style="touch-action: none"
+        aria-label="Единичная окружность, разбитая на дуги по одному радиану"
         @pointerdown="startDrag"
         @pointermove="onDrag"
         @pointerup="stopDrag"
@@ -64,10 +64,10 @@
       </svg>
 
       <!-- Info panel -->
-      <div class="info">
-        <div class="row"><span>Угол</span><strong>{{ degStr }}</strong></div>
-        <div class="row"><span>Радианы</span><strong v-html="radHtml" /></div>
-        <div class="row"><span>Дуга / радиус</span><strong>= <span v-html="radHtml" /></strong></div>
+      <div class="ig-panel">
+        <div class="ig-stat"><span>Угол</span><strong>{{ degStr }}</strong></div>
+        <div class="ig-stat"><span>Радианы</span><strong v-html="radHtml" /></div>
+        <div class="ig-stat"><span>Дуга / радиус</span><strong>= <span v-html="radHtml" /></strong></div>
 
         <div class="legend">
           <div class="leg-title">Отрезков по 1 рад ≈ 57.3°:</div>
@@ -109,22 +109,25 @@
     </div>
 
     <!-- Controls -->
-    <div class="controls">
-      <input
-        v-model.number="angleDeg"
-        type="range" min="0" max="360" step="0.5"
-        class="slider"
-        aria-label="Угол в градусах"
-      />
-      <div class="btns">
-        <button type="button" @click="setRad(0)">0</button>
-        <button type="button" @click="setRad(1)">1 рад</button>
-        <button type="button" @click="setRad(2)">2 рад</button>
-        <button type="button" @click="setRad(3)">3 рад</button>
-        <button type="button" @click="setRad(Math.PI)">π рад</button>
-        <button type="button" @click="setRad(2 * Math.PI)">2π рад</button>
+    <div class="ig-controls">
+      <div class="ig-sliderline">
+        <span class="ig-slider-name">Угол</span>
+        <input
+          v-model.number="angleDeg"
+          type="range" min="0" max="360" step="0.5"
+          class="ig-slider"
+          aria-label="Угол в градусах"
+        />
+        <span class="ig-slider-value">{{ degStr }}</span>
       </div>
+      <button type="button" class="ig-btn" @click="setRad(0)">0</button>
+      <button type="button" class="ig-btn" @click="setRad(1)">1 рад</button>
+      <button type="button" class="ig-btn" @click="setRad(2)">2 рад</button>
+      <button type="button" class="ig-btn" @click="setRad(3)">3 рад</button>
+      <button type="button" class="ig-btn" @click="setRad(Math.PI)">π рад</button>
+      <button type="button" class="ig-btn" @click="setRad(2 * Math.PI)">2π рад</button>
     </div>
+    <p class="ig-hint">Точку на окружности можно двигать прямо на графике.</p>
   </figure>
 </template>
 
@@ -268,34 +271,12 @@ function updateAngle(e: PointerEvent) {
 </script>
 
 <style scoped>
-.radian-demo {
-  margin: 1.75rem 0;
-}
-
-.caption {
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
-  font-style: italic;
-  margin-bottom: 0.5rem;
-}
-
-.demo-layout {
-  display: grid;
-  grid-template-columns: minmax(240px, 1fr) minmax(160px, 220px);
-  gap: 1rem;
+/* панель с легендой меняет высоту — выравниваем по верху, чтобы не прыгала */
+.rd-layout {
   align-items: start;
 }
 
-.demo-svg {
-  width: 100%;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  cursor: crosshair;
-  user-select: none;
-}
-
-/* SVG elements */
+/* SVG elements: оси здесь — тонкие линии цвета сетки */
 .axis { stroke: var(--vp-c-divider); stroke-width: 1.5; }
 .ax-lbl { fill: var(--vp-c-text-3); font-size: 12px; }
 .tk-lbl { fill: var(--vp-c-text-3); font-size: 11px; }
@@ -326,48 +307,9 @@ function updateAngle(e: PointerEvent) {
 .c4-fill { background: #f43f5e; fill: #f43f5e; }
 .c5-fill { background: #eab308; fill: #eab308; }
 
-/* Info panel */
-.info {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 1rem;
-  font-size: 0.9rem;
-}
-.row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.45rem 0;
-  border-bottom: 1px solid var(--vp-c-divider);
-}
-.row:last-of-type { border-bottom: none; }
-.row span { color: var(--vp-c-text-2); }
-.row strong { color: var(--vp-c-text-1); font-weight: 600; }
-
-.info :deep(.frac) {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  vertical-align: middle;
-  font-size: 0.9em;
-  line-height: 1.2;
-  margin: 0 1px;
-}
-.info :deep(.frac-num) {
-  border-bottom: 1px solid currentColor;
-  padding: 0 2px 1px;
-  line-height: 1.25;
-}
-.info :deep(.frac-den) {
-  padding: 1px 2px 0;
-  line-height: 1.25;
-}
-
 .legend {
-  margin-top: 0.75rem;
-  border-top: 1px solid var(--vp-c-divider);
-  padding-top: 0.5rem;
+  border-top: 1px dashed var(--vp-c-divider);
+  padding: 0.55rem 0 0.5rem;
   min-height: 2rem;
 }
 .leg-title { color: var(--vp-c-text-2); font-size: 0.8rem; margin-bottom: 0.4rem; }
@@ -392,25 +334,4 @@ function updateAngle(e: PointerEvent) {
 .tick { stroke: var(--vp-c-text-2); stroke-width: 1.5; }
 .tick-n { fill: var(--vp-c-text-1); font-size: 11px; font-weight: 700; }
 
-/* Controls */
-.controls { margin-top: 0.75rem; }
-.slider { width: 100%; accent-color: var(--vp-c-brand-1); }
-.btns { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
-.btns button {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  color: var(--vp-c-text-1);
-  cursor: pointer;
-  font-size: 0.85rem;
-  padding: 0.3rem 0.55rem;
-}
-.btns button:hover {
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
-}
-
-@media (max-width: 600px) {
-  .demo-layout { grid-template-columns: 1fr; }
-}
 </style>

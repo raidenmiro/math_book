@@ -1,15 +1,13 @@
 <template>
-  <figure class="unit-circle">
-    <figcaption v-if="label" class="unit-circle-label">{{ label }}</figcaption>
+  <figure class="ig-figure unit-circle">
+    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
 
-    <div class="unit-circle-layout">
+    <div class="ig-layout">
       <svg
         ref="svgEl"
-        class="unit-circle-svg"
+        :class="['ig-canvas', { 'ig-canvas--aim': interactive }]"
         viewBox="0 0 360 360"
         :aria-label="`Единичная окружность для угла ${displayAngle} градусов`"
-        style="touch-action: none"
-        :style="interactive ? { cursor: 'crosshair' } : {}"
         @pointerdown="interactive ? startDrag($event) : null"
         @pointermove="interactive ? onDrag($event) : null"
         @pointerup="stopDrag"
@@ -43,42 +41,45 @@
         <text class="angle-label" :x="angleLabelPos.x" :y="angleLabelPos.y" text-anchor="middle">{{ displayAngle }}°</text>
       </svg>
 
-      <div class="unit-circle-values">
-        <div class="value-row">
+      <div class="ig-panel">
+        <div class="ig-stat">
           <span>Угол</span>
           <strong v-html="angleHtml" />
         </div>
-        <div class="value-row">
+        <div class="ig-stat">
           <span>Точка</span>
           <strong v-html="pointHtml" />
         </div>
-        <div class="value-row cos-row">
+        <div class="ig-stat cos-row">
           <span>cos α</span>
           <strong v-html="cosHtml" />
         </div>
-        <div class="value-row sin-row">
+        <div class="ig-stat sin-row">
           <span>sin α</span>
           <strong v-html="sinHtml" />
         </div>
       </div>
     </div>
 
-    <div v-if="interactive" class="unit-circle-controls">
-      <input
-        v-model.number="angle"
-        class="angle-slider"
-        type="range"
-        min="0"
-        max="360"
-        step="1"
-        aria-label="Угол в градусах"
-      />
-      <div class="angle-buttons">
-        <button v-for="preset in presets" :key="preset" type="button" @click="angle = preset">
-          {{ preset }}°
-        </button>
+    <div v-if="interactive" class="ig-controls">
+      <div class="ig-sliderline">
+        <span class="ig-slider-name">Угол α</span>
+        <input
+          v-model.number="angle"
+          class="ig-slider"
+          type="range"
+          min="0"
+          max="360"
+          step="1"
+          aria-label="Угол в градусах"
+        />
+        <span class="ig-slider-value">{{ displayAngle }}°</span>
       </div>
+      <button v-for="preset in presets" :key="preset" type="button" class="ig-btn" @click="angle = preset">
+        {{ preset }}°
+      </button>
     </div>
+    <p v-if="interactive" class="ig-hint">Точку на окружности можно двигать прямо на графике.</p>
   </figure>
 </template>
 
@@ -249,32 +250,7 @@ const sinHtml = computed(() => toFracHtml(exactSin.value))
 </script>
 
 <style scoped>
-.unit-circle {
-  margin: 1.75rem 0;
-}
-
-.unit-circle-label {
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
-  font-style: italic;
-  margin-bottom: 0.5rem;
-}
-
-.unit-circle-layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(180px, 240px);
-  gap: 1rem;
-  align-items: center;
-}
-
-.unit-circle-svg {
-  width: 100%;
-  max-width: 460px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-}
-
+/* оси здесь — тонкие линии сетки покрупнее обычной */
 .grid-line {
   stroke: var(--vp-c-divider);
   stroke-width: 1.5;
@@ -311,10 +287,6 @@ const sinHtml = computed(() => toFracHtml(exactSin.value))
   stroke-width: 2.5;
 }
 
-.origin {
-  fill: var(--vp-c-text-2);
-}
-
 .point {
   fill: var(--vp-c-brand-1);
   stroke: var(--vp-c-bg);
@@ -329,7 +301,6 @@ const sinHtml = computed(() => toFracHtml(exactSin.value))
   cursor: grabbing;
 }
 
-.axis-label,
 .tick-label,
 .formula-label,
 .angle-label,
@@ -365,40 +336,6 @@ const sinHtml = computed(() => toFracHtml(exactSin.value))
   font-weight: 600;
 }
 
-.unit-circle-values {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 1rem;
-}
-
-.value-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-  padding: 0.55rem 0;
-}
-
-.value-row:first-child {
-  padding-top: 0;
-}
-
-.value-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.value-row span {
-  color: var(--vp-c-text-2);
-}
-
-.value-row strong {
-  color: var(--vp-c-text-1);
-  font-weight: 600;
-  text-align: right;
-}
-
 .cos-row span,
 .cos-row strong {
   color: var(--vp-c-green-1);
@@ -407,67 +344,5 @@ const sinHtml = computed(() => toFracHtml(exactSin.value))
 .sin-row span,
 .sin-row strong {
   color: var(--vp-c-indigo-1);
-}
-
-.unit-circle-values :deep(.frac) {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  vertical-align: middle;
-  font-size: 0.9em;
-  line-height: 1.2;
-  margin: 0 1px;
-}
-
-.unit-circle-values :deep(.frac-num) {
-  border-bottom: 1px solid currentColor;
-  padding: 0 2px 1px;
-  line-height: 1.25;
-}
-
-.unit-circle-values :deep(.frac-den) {
-  padding: 1px 2px 0;
-  line-height: 1.25;
-}
-
-.unit-circle-controls {
-  margin-top: 0.75rem;
-}
-
-.angle-slider {
-  width: 100%;
-  accent-color: var(--vp-c-brand-1);
-}
-
-.angle-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.5rem;
-}
-
-.angle-buttons button {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  color: var(--vp-c-text-1);
-  cursor: pointer;
-  font-size: 0.85rem;
-  padding: 0.3rem 0.55rem;
-}
-
-.angle-buttons button:hover {
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
-}
-
-@media (max-width: 720px) {
-  .unit-circle-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .unit-circle-svg {
-    max-width: none;
-  }
 }
 </style>

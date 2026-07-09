@@ -1,9 +1,9 @@
 <template>
-  <figure class="vector-3d">
-    <figcaption v-if="label" class="v3-label">{{ label }}</figcaption>
+  <figure class="ig-figure vector-3d">
+    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
 
-    <div class="v3-layout">
-      <svg class="v3-svg" viewBox="0 0 360 360" :aria-label="`Трёхмерный вектор (${fmt(vx)}, ${fmt(vy)}, ${fmt(vz)})`">
+    <div class="ig-layout">
+      <svg class="ig-canvas" viewBox="0 0 360 360" :aria-label="`Трёхмерный вектор (${fmt(vx)}, ${fmt(vy)}, ${fmt(vz)})`">
         <!-- сетка на плоскости xy -->
         <polyline
           v-for="g in planeGrid" :key="g.key"
@@ -41,43 +41,44 @@
       </svg>
 
       <div class="v3-side">
-        <div class="v3-values">
-          <div class="value-row">
+        <div class="ig-panel">
+          <div class="ig-stat">
             <span>Вектор v</span>
             <strong>({{ fmt(vx) }}, {{ fmt(vy) }}, {{ fmt(vz) }})</strong>
           </div>
-          <div class="value-row x-row">
+          <div class="ig-stat x-row">
             <span>x</span>
             <strong>{{ fmt(vx) }}</strong>
           </div>
-          <div class="value-row y-row">
+          <div class="ig-stat y-row">
             <span>y</span>
             <strong>{{ fmt(vy) }}</strong>
           </div>
-          <div class="value-row z-row">
+          <div class="ig-stat z-row">
             <span>z</span>
             <strong>{{ fmt(vz) }}</strong>
           </div>
-          <div class="value-row">
+          <div class="ig-stat">
             <span>‖v‖ = √(x²+y²+z²)</span>
             <strong>√{{ fmt(normSq) }} ≈ {{ fmt(norm) }}</strong>
           </div>
         </div>
 
-        <div class="v3-slider x-slider">
-          <label>x <input v-model.number="vx" type="range" min="0" max="4" step="0.5" /></label>
+        <div class="ig-sliderrow x-slider">
+          <label>x <input v-model.number="vx" type="range" min="0" max="4" step="0.5" aria-label="Координата x" /></label>
         </div>
-        <div class="v3-slider y-slider">
-          <label>y <input v-model.number="vy" type="range" min="0" max="4" step="0.5" /></label>
+        <div class="ig-sliderrow y-slider">
+          <label>y <input v-model.number="vy" type="range" min="0" max="4" step="0.5" aria-label="Координата y" /></label>
         </div>
-        <div class="v3-slider z-slider">
-          <label>z <input v-model.number="vz" type="range" min="0" max="4" step="0.5" /></label>
+        <div class="ig-sliderrow z-slider">
+          <label>z <input v-model.number="vz" type="range" min="0" max="4" step="0.5" aria-label="Координата z" /></label>
         </div>
-        <div class="v3-slider rot-slider">
-          <label>поворот <input v-model.number="azDeg" type="range" min="12" max="78" step="1" /></label>
+        <div class="ig-sliderrow rot-slider">
+          <label>поворот <input v-model.number="azDeg" type="range" min="12" max="78" step="1" aria-label="Поворот сцены" /></label>
         </div>
       </div>
     </div>
+    <p class="ig-hint">Слайдер «поворот» вращает сцену — так видно, что вектор действительно объёмный.</p>
   </figure>
 </template>
 
@@ -169,32 +170,6 @@ function fmt(v: number) {
 </script>
 
 <style scoped>
-.vector-3d {
-  margin: 1.75rem 0;
-}
-
-.v3-label {
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
-  font-style: italic;
-  margin-bottom: 0.5rem;
-}
-
-.v3-layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(190px, 250px);
-  gap: 1rem;
-  align-items: center;
-}
-
-.v3-svg {
-  width: 100%;
-  max-width: 460px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-}
-
 .plane-grid {
   fill: none;
   stroke: var(--vp-c-divider);
@@ -202,14 +177,7 @@ function fmt(v: number) {
   opacity: 0.6;
 }
 
-.axis {
-  stroke: var(--vp-c-text-3);
-  stroke-width: 1.5;
-}
-
 .axis-label {
-  fill: var(--vp-c-text-2);
-  font-size: 13px;
   font-weight: 600;
 }
 
@@ -253,10 +221,6 @@ function fmt(v: number) {
   fill: var(--vp-c-brand-1);
 }
 
-.origin {
-  fill: var(--vp-c-text-2);
-}
-
 .tip {
   fill: var(--vp-c-brand-1);
   stroke: var(--vp-c-bg);
@@ -290,40 +254,7 @@ function fmt(v: number) {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-}
-
-.v3-values {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 0.75rem 0.9rem;
-}
-
-.value-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-  padding: 0.4rem 0;
-}
-
-.value-row:first-child {
-  padding-top: 0;
-}
-
-.value-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.value-row span {
-  color: var(--vp-c-text-2);
-}
-
-.value-row strong {
-  color: var(--vp-c-text-1);
-  font-weight: 600;
-  text-align: right;
+  min-width: 0;
 }
 
 .x-row span,
@@ -333,31 +264,8 @@ function fmt(v: number) {
 .z-row span,
 .z-row strong { color: var(--vp-c-warning-1); }
 
-.v3-slider label {
-  align-items: center;
-  color: var(--vp-c-text-2);
-  display: grid;
-  font-size: 0.8rem;
-  gap: 0.5rem;
-  grid-template-columns: 3.6rem 1fr;
-}
-
-.v3-slider input {
-  width: 100%;
-}
-
 .x-slider input { accent-color: var(--vp-c-green-1); }
 .y-slider input { accent-color: var(--vp-c-indigo-1); }
 .z-slider input { accent-color: var(--vp-c-warning-1); }
 .rot-slider input { accent-color: var(--vp-c-brand-1); }
-
-@media (max-width: 720px) {
-  .v3-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .v3-svg {
-    max-width: none;
-  }
-}
 </style>

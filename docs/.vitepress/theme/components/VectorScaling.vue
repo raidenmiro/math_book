@@ -1,14 +1,13 @@
 <template>
-  <figure class="vector-scaling">
-    <figcaption v-if="label" class="vs-label">{{ label }}</figcaption>
+  <figure class="ig-figure vector-scaling">
+    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
 
-    <div class="vs-layout">
+    <div class="ig-layout">
       <svg
         ref="svgEl"
-        class="vs-svg"
+        class="ig-canvas ig-canvas--drag"
         viewBox="0 0 360 360"
         :aria-label="`Вектор (${vx}, ${vy}), умноженный на ${c}`"
-        style="touch-action: none; cursor: grab"
         @pointerdown="startDrag"
         @pointermove="onDrag"
         @pointerup="stopDrag"
@@ -24,6 +23,14 @@
         />
         <line class="axis" x1="30" y1="180" x2="330" y2="180" />
         <line class="axis" x1="180" y1="30" x2="180" y2="330" />
+        <text
+          v-for="t in ticks" :key="'tnx' + t"
+          class="tick-num" :x="toPx(t)" y="194" text-anchor="middle"
+        >{{ fmt(t) }}</text>
+        <text
+          v-for="t in ticks" :key="'tny' + t"
+          class="tick-num" x="172" :y="toPy(t) + 3" text-anchor="end"
+        >{{ fmt(t) }}</text>
 
         <line class="span-line" :x1="spanLine.x1" :y1="spanLine.y1" :x2="spanLine.x2" :y2="spanLine.y2" />
 
@@ -44,45 +51,48 @@
         </text>
       </svg>
 
-      <div class="vs-values">
-        <div class="value-row base-row">
+      <div class="ig-panel">
+        <div class="ig-stat base-row">
           <span>v</span>
           <strong>({{ fmt(vx) }}, {{ fmt(vy) }})</strong>
         </div>
-        <div class="value-row">
+        <div class="ig-stat">
           <span>c</span>
           <strong>{{ fmt(c) }}</strong>
         </div>
-        <div class="value-row scaled-row">
+        <div class="ig-stat scaled-row">
           <span>c·v</span>
           <strong>({{ fmt(c * vx) }}, {{ fmt(c * vy) }})</strong>
         </div>
-        <div class="value-row">
+        <div class="ig-stat">
           <span>‖c·v‖ = |c|·‖v‖</span>
           <strong>{{ fmt(Math.abs(c) * norm) }}</strong>
         </div>
-        <p class="vs-hint">
+        <p class="ig-note">
           Серая прямая — все кратные вектора v: куда бы ни двигался c, вектор c·v остаётся на ней.
         </p>
       </div>
     </div>
 
-    <div class="vs-controls">
-      <input
-        v-model.number="c"
-        class="c-slider"
-        type="range"
-        min="-3"
-        max="3"
-        step="0.1"
-        aria-label="Множитель c"
-      />
-      <div class="c-buttons">
-        <button v-for="p in presets" :key="p" type="button" @click="c = p">
-          c = {{ fmt(p) }}
-        </button>
+    <div class="ig-controls">
+      <div class="ig-sliderline">
+        <span class="ig-slider-name">Множитель c</span>
+        <input
+          v-model.number="c"
+          class="ig-slider"
+          type="range"
+          min="-3"
+          max="3"
+          step="0.1"
+          aria-label="Множитель c"
+        />
+        <span class="ig-slider-value">{{ fmt(c) }}</span>
       </div>
+      <button v-for="p in presets" :key="p" type="button" class="ig-btn" @click="c = p">
+        c = {{ fmt(p) }}
+      </button>
     </div>
+    <p class="ig-hint">Вектор v тоже можно двигать — тяните его прямо на графике.</p>
   </figure>
 </template>
 
@@ -229,42 +239,6 @@ function fmt(v: number) {
 </script>
 
 <style scoped>
-.vector-scaling {
-  margin: 1.75rem 0;
-}
-
-.vs-label {
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
-  font-style: italic;
-  margin-bottom: 0.5rem;
-}
-
-.vs-layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(180px, 240px);
-  gap: 1rem;
-  align-items: center;
-}
-
-.vs-svg {
-  width: 100%;
-  max-width: 460px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-}
-
-.grid-line {
-  stroke: var(--vp-c-divider);
-  stroke-width: 1;
-}
-
-.axis {
-  stroke: var(--vp-c-text-3);
-  stroke-width: 1.5;
-}
-
 .span-line {
   stroke: var(--vp-c-text-3);
   stroke-width: 1.5;
@@ -291,24 +265,8 @@ function fmt(v: number) {
   fill: var(--vp-c-warning-1);
 }
 
-.origin {
-  fill: var(--vp-c-text-2);
-}
-
 .handle {
   fill: var(--vp-c-brand-1);
-  stroke: var(--vp-c-bg);
-  stroke-width: 2;
-  cursor: grab;
-}
-
-.handle:active {
-  cursor: grabbing;
-}
-
-.axis-label {
-  fill: var(--vp-c-text-2);
-  font-size: 13px;
 }
 
 .base-label,
@@ -330,35 +288,6 @@ function fmt(v: number) {
   fill: var(--vp-c-warning-1);
 }
 
-.vs-values {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 1rem;
-}
-
-.value-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-  padding: 0.55rem 0;
-}
-
-.value-row:first-child {
-  padding-top: 0;
-}
-
-.value-row span {
-  color: var(--vp-c-text-2);
-}
-
-.value-row strong {
-  color: var(--vp-c-text-1);
-  font-weight: 600;
-  text-align: right;
-}
-
 .base-row span,
 .base-row strong {
   color: var(--vp-c-brand-1);
@@ -367,53 +296,5 @@ function fmt(v: number) {
 .scaled-row span,
 .scaled-row strong {
   color: var(--vp-c-warning-1);
-}
-
-.vs-hint {
-  color: var(--vp-c-text-2);
-  font-size: 0.82rem;
-  line-height: 1.4;
-  margin: 0.6rem 0 0;
-}
-
-.vs-controls {
-  margin-top: 0.75rem;
-}
-
-.c-slider {
-  width: 100%;
-  accent-color: var(--vp-c-brand-1);
-}
-
-.c-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.5rem;
-}
-
-.c-buttons button {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  color: var(--vp-c-text-1);
-  cursor: pointer;
-  font-size: 0.85rem;
-  padding: 0.3rem 0.55rem;
-}
-
-.c-buttons button:hover {
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
-}
-
-@media (max-width: 720px) {
-  .vs-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .vs-svg {
-    max-width: none;
-  }
 }
 </style>

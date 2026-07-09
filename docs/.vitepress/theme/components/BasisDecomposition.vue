@@ -1,14 +1,13 @@
 <template>
-  <figure class="basis-decomposition">
-    <figcaption v-if="label" class="bd-label">{{ label }}</figcaption>
+  <figure class="ig-figure basis-decomposition">
+    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
 
-    <div class="bd-layout">
+    <div class="ig-layout">
       <svg
         ref="svgEl"
-        class="bd-svg"
+        class="ig-canvas ig-canvas--drag"
         viewBox="0 0 360 360"
         :aria-label="`Разложение вектора (${fmt(vx)}, ${fmt(vy)}) по базису`"
-        style="touch-action: none; cursor: grab"
         @pointerdown="startDrag"
         @pointermove="onDrag"
         @pointerup="stopDrag"
@@ -24,6 +23,14 @@
         />
         <line class="axis" x1="30" y1="180" x2="330" y2="180" />
         <line class="axis" x1="180" y1="30" x2="180" y2="330" />
+        <text
+          v-for="t in ticks" :key="'tnx' + t"
+          class="tick-num" :x="toPx(t)" y="194" text-anchor="middle"
+        >{{ fmt(t) }}</text>
+        <text
+          v-for="t in ticks" :key="'tny' + t"
+          class="tick-num" x="172" :y="toPy(t) + 3" text-anchor="end"
+        >{{ fmt(t) }}</text>
 
         <!-- слагаемые разложения: v1·e1, затем v2·e2 конец к началу -->
         <template v-if="vx !== 0">
@@ -60,8 +67,8 @@
         </text>
       </svg>
 
-      <div class="bd-values">
-        <div class="value-row">
+      <div class="ig-panel">
+        <div class="ig-stat">
           <span>Вектор v</span>
           <strong>({{ fmt(vx) }}, {{ fmt(vy) }})</strong>
         </div>
@@ -71,11 +78,12 @@
             v = <em class="cx">{{ fmt(vx) }}</em>·<em class="cx">e₁</em> {{ vy < 0 ? '−' : '+' }} <em class="cy">{{ fmt(Math.abs(vy)) }}</em>·<em class="cy">e₂</em>
           </div>
         </div>
-        <p class="bd-note">
+        <p class="ig-note">
           Координаты — это количество порций каждого базисного направления. Отрицательная порция — шаг в противоположную сторону.
         </p>
       </div>
     </div>
+    <p class="ig-hint">Стрелку можно двигать — тяните её прямо на графике.</p>
   </figure>
 </template>
 
@@ -195,42 +203,6 @@ function fmt(v: number) {
 </script>
 
 <style scoped>
-.basis-decomposition {
-  margin: 1.75rem 0;
-}
-
-.bd-label {
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
-  font-style: italic;
-  margin-bottom: 0.5rem;
-}
-
-.bd-layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(190px, 250px);
-  gap: 1rem;
-  align-items: center;
-}
-
-.bd-svg {
-  width: 100%;
-  max-width: 460px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-}
-
-.grid-line {
-  stroke: var(--vp-c-divider);
-  stroke-width: 1;
-}
-
-.axis {
-  stroke: var(--vp-c-text-3);
-  stroke-width: 1.5;
-}
-
 .basis {
   stroke-width: 6;
   stroke-linecap: round;
@@ -288,51 +260,12 @@ function fmt(v: number) {
   fill: var(--vp-c-brand-1);
 }
 
-.origin {
-  fill: var(--vp-c-text-2);
-}
-
 .handle {
   fill: var(--vp-c-brand-1);
-  stroke: var(--vp-c-bg);
-  stroke-width: 2;
-  cursor: grab;
 }
 
-.handle:active {
-  cursor: grabbing;
-}
-
-.axis-label {
-  fill: var(--vp-c-text-2);
-  font-size: 13px;
-}
-
-.bd-values {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.value-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-  padding-bottom: 0.55rem;
-}
-
-.value-row span {
-  color: var(--vp-c-text-2);
-}
-
-.value-row strong {
-  color: var(--vp-c-text-1);
-  font-weight: 600;
+.decomp {
+  padding: 0.5rem 0;
 }
 
 .decomp span {
@@ -353,21 +286,4 @@ function fmt(v: number) {
 
 .decomp-formula .cx { color: var(--vp-c-green-1); }
 .decomp-formula .cy { color: var(--vp-c-indigo-1); }
-
-.bd-note {
-  color: var(--vp-c-text-2);
-  font-size: 0.82rem;
-  line-height: 1.45;
-  margin: 0;
-}
-
-@media (max-width: 720px) {
-  .bd-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .bd-svg {
-    max-width: none;
-  }
-}
 </style>

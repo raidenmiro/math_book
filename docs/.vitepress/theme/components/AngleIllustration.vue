@@ -1,6 +1,7 @@
 <template>
-  <figure class="angle-illus">
-    <svg class="angle-svg" :viewBox="`0 0 ${W} ${H}`" :aria-label="`Угол ${angle}°`">
+  <figure class="ig-figure angle-illus">
+    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <svg class="ig-canvas angle-svg" :viewBox="`0 0 ${W} ${H}`" :aria-label="`Угол ${angle}°`">
 
       <!-- Ray 1: horizontal, from B toward A -->
       <line :x1="vx" :y1="vy" :x2="vx + rayLen" :y2="vy" class="ray" />
@@ -41,8 +42,6 @@
         text-anchor="middle"
       >сторона BC</text>
     </svg>
-
-    <figcaption v-if="label" class="caption">{{ label }}</figcaption>
   </figure>
 </template>
 
@@ -108,15 +107,9 @@ const side2OffY = computed(() => -Math.cos(rad.value) * 20 + 5)
 </script>
 
 <style scoped>
-.angle-illus {
-  margin: 1.5rem 0;
-}
-
 .angle-svg {
-  width: 100%;
-  max-width: 360px;
+  max-width: 420px;
   height: auto;
-  display: block;
 }
 
 .ray {
@@ -163,12 +156,5 @@ const side2OffY = computed(() => -Math.cos(rad.value) * 20 + 5)
 .desc-lbl {
   fill: var(--vp-c-text-2);
   font-size: 12px;
-}
-
-.caption {
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
-  font-style: italic;
-  margin-top: 0.5rem;
 }
 </style>

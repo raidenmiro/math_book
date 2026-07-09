@@ -1,14 +1,13 @@
 <template>
-  <figure class="vector-tour">
-    <figcaption v-if="label" class="vt-label">{{ label }}</figcaption>
+  <figure class="ig-figure vector-tour">
+    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
 
-    <div class="vt-layout">
+    <div class="ig-layout">
       <svg
         ref="svgEl"
-        class="vt-svg"
+        class="ig-canvas ig-canvas--drag"
         viewBox="0 0 360 360"
         :aria-label="`Шаг ${step + 1}: ${steps[step].title}`"
-        style="touch-action: none; cursor: grab"
         @pointerdown="startDrag"
         @pointermove="onDrag"
         @pointerup="stopDrag"
@@ -24,6 +23,14 @@
         />
         <line class="axis" x1="30" y1="180" x2="330" y2="180" />
         <line class="axis" x1="180" y1="30" x2="180" y2="330" />
+        <text
+          v-for="t in ticks" :key="'tnx' + t"
+          class="tick-num" :x="toPx(t)" y="194" text-anchor="middle"
+        >{{ fmt(t) }}</text>
+        <text
+          v-for="t in ticks" :key="'tny' + t"
+          class="tick-num" x="172" :y="toPy(t) + 3" text-anchor="end"
+        >{{ fmt(t) }}</text>
 
         <!-- треугольник (шаг «Длина») -->
         <polygon v-if="showLength" class="triangle" :points="`180,180 ${tip.x},180 ${tip.x},${tip.y}`" />
@@ -65,34 +72,40 @@
         </div>
         <p class="vt-hint">{{ steps[step].hint }}</p>
 
-        <div class="vt-values">
-          <div class="value-row">
+        <div class="ig-panel">
+          <div class="ig-stat">
             <span>Вектор v</span>
             <strong>({{ fmt(vx) }}, {{ fmt(vy) }})</strong>
           </div>
-          <div v-if="showCoords" class="value-row x-row">
+          <div v-if="showCoords" class="ig-stat x-row">
             <span>шаг по x</span>
             <strong>{{ fmt(vx) }}</strong>
           </div>
-          <div v-if="showCoords" class="value-row y-row">
+          <div v-if="showCoords" class="ig-stat y-row">
             <span>шаг по y</span>
             <strong>{{ fmt(vy) }}</strong>
           </div>
-          <div v-if="showLength" class="value-row">
+          <div v-if="showLength" class="ig-stat">
             <span>длина ‖v‖</span>
             <strong>√{{ fmt(normSq) }} ≈ {{ fmt(norm) }}</strong>
           </div>
         </div>
-        <p class="vt-drag-hint">Стрелку можно двигать — тяни за любую её часть.</p>
+        <p class="ig-hint">Стрелку можно двигать — тяните за любую её часть.</p>
       </div>
     </div>
 
     <div class="vt-controls">
-      <button type="button" :disabled="step === 0" @click="prev">← Назад</button>
+      <button type="button" class="ig-btn" :disabled="step === 0" @click="prev">← Назад</button>
       <div class="vt-dots">
-        <span v-for="(s, i) in steps" :key="i" :class="['vt-dot', { active: i === step }]" @click="step = i" />
+        <button
+          v-for="(s, i) in steps" :key="i"
+          type="button"
+          :class="['vt-dot', { active: i === step }]"
+          :aria-label="`Шаг ${i + 1}: ${s.title}`"
+          @click="step = i"
+        />
       </div>
-      <button type="button" class="vt-next" :disabled="step === steps.length - 1" @click="next">Далее →</button>
+      <button type="button" class="ig-btn vt-next" :disabled="step === steps.length - 1" @click="next">Далее →</button>
     </div>
   </figure>
 </template>
@@ -241,42 +254,6 @@ function fmt(v: number) {
 </script>
 
 <style scoped>
-.vector-tour {
-  margin: 1.75rem 0;
-}
-
-.vt-label {
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
-  font-style: italic;
-  margin-bottom: 0.5rem;
-}
-
-.vt-layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(190px, 260px);
-  gap: 1rem;
-  align-items: center;
-}
-
-.vt-svg {
-  width: 100%;
-  max-width: 460px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-}
-
-.grid-line {
-  stroke: var(--vp-c-divider);
-  stroke-width: 1;
-}
-
-.axis {
-  stroke: var(--vp-c-text-3);
-  stroke-width: 1.5;
-}
-
 .triangle {
   fill: var(--vp-c-brand-soft);
   stroke: none;
@@ -304,22 +281,10 @@ function fmt(v: number) {
   stroke-width: 2.5;
 }
 
-.origin {
-  fill: var(--vp-c-text-2);
-}
-
 .handle {
   fill: var(--vp-c-brand-1);
-  stroke: var(--vp-c-bg);
-  stroke-width: 2;
-  cursor: grab;
 }
 
-.handle:active {
-  cursor: grabbing;
-}
-
-.axis-label,
 .origin-label {
   fill: var(--vp-c-text-2);
   font-size: 13px;
@@ -357,6 +322,7 @@ function fmt(v: number) {
   align-self: stretch;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .vt-step-head {
@@ -385,40 +351,6 @@ function fmt(v: number) {
   margin: 0.5rem 0 0.9rem;
 }
 
-.vt-values {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 0.75rem 0.9rem;
-}
-
-.value-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-  padding: 0.45rem 0;
-}
-
-.value-row:first-child {
-  padding-top: 0;
-}
-
-.value-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.value-row span {
-  color: var(--vp-c-text-2);
-}
-
-.value-row strong {
-  color: var(--vp-c-text-1);
-  font-weight: 600;
-  text-align: right;
-}
-
 .x-row span,
 .x-row strong {
   color: var(--vp-c-green-1);
@@ -429,12 +361,6 @@ function fmt(v: number) {
   color: var(--vp-c-indigo-1);
 }
 
-.vt-drag-hint {
-  color: var(--vp-c-text-3);
-  font-size: 0.75rem;
-  margin: 0.6rem 0 0;
-}
-
 .vt-controls {
   align-items: center;
   display: flex;
@@ -443,37 +369,10 @@ function fmt(v: number) {
   margin-top: 0.85rem;
 }
 
-.vt-controls button {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  color: var(--vp-c-text-1);
-  cursor: pointer;
-  font-size: 0.85rem;
-  font-weight: 500;
-  padding: 0.4rem 0.9rem;
-}
-
-.vt-controls button:hover:not(:disabled) {
+.vt-next:not(:disabled) {
+  background: var(--vp-c-brand-soft);
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-brand-1);
-}
-
-.vt-controls button:disabled {
-  cursor: default;
-  opacity: 0.4;
-}
-
-.vt-next {
-  background: var(--vp-c-brand-soft) !important;
-  border-color: var(--vp-c-brand-1) !important;
-  color: var(--vp-c-brand-1) !important;
-}
-
-.vt-next:disabled {
-  background: var(--vp-c-bg-soft) !important;
-  border-color: var(--vp-c-divider) !important;
-  color: var(--vp-c-text-1) !important;
 }
 
 .vt-dots {
@@ -483,23 +382,20 @@ function fmt(v: number) {
 
 .vt-dot {
   background: var(--vp-c-divider);
+  border: 0;
   border-radius: 50%;
   cursor: pointer;
-  height: 9px;
-  width: 9px;
+  height: 10px;
+  padding: 0;
+  width: 10px;
 }
 
 .vt-dot.active {
   background: var(--vp-c-brand-1);
 }
 
-@media (max-width: 720px) {
-  .vt-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .vt-svg {
-    max-width: none;
-  }
+.vt-dot:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 1px;
 }
 </style>

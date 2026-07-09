@@ -1,0 +1,315 @@
+/* ---------------------------------------------------------------------------
+ * Дизайн-система интерактивных графиков (.ig-*).
+ *
+ * Общий каркас для всех figure-компонентов с графиками: полотно SVG,
+ * боковая панель значений, кнопки-пресеты, слайдеры, подписи.
+ * Паттерн использования описан в .claude/skills/interactive-graph/SKILL.md.
+ *
+ * Ключевая идея адаптивности: медиазапросы по ширине окна не знают,
+ * сколько места осталось после сайдбаров VitePress, поэтому раскладка
+ * переключается контейнер-запросом по фактической ширине самой фигуры.
+ * ------------------------------------------------------------------------- */
+
+.ig-figure {
+  container-type: inline-size;
+  margin: 1.75rem 0;
+}
+
+.ig-caption {
+  color: var(--vp-c-text-2);
+  font-size: 0.875rem;
+  font-style: italic;
+  line-height: 1.45;
+  margin-bottom: 0.6rem;
+}
+
+/* --- Раскладка: график слева, панель значений справа --------------------- */
+
+.ig-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 240px);
+  gap: 0.9rem;
+  align-items: center;
+}
+
+@container (max-width: 560px) {
+  .ig-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ig-layout .ig-canvas {
+    max-width: 440px;
+    margin: 0 auto;
+  }
+}
+
+/* Фолбэк для браузеров без container queries */
+@supports not (container-type: inline-size) {
+  @media (max-width: 720px) {
+    .ig-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+/* --- Полотно графика ------------------------------------------------------ */
+
+.ig-canvas {
+  display: block;
+  width: 100%;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  touch-action: none;
+  user-select: none;
+}
+
+.ig-canvas--drag { cursor: grab; }
+.ig-canvas--drag:active { cursor: grabbing; }
+.ig-canvas--aim { cursor: crosshair; }
+
+/* Общие элементы SVG-сцены: сетка, оси, ручки. Компонент может
+ * переопределить их своим scoped-стилем — он подключается позже. */
+.ig-canvas .grid-line { stroke: var(--vp-c-divider); stroke-width: 1; }
+.ig-canvas .axis { stroke: var(--vp-c-text-3); stroke-width: 1.5; }
+.ig-canvas .axis-label { fill: var(--vp-c-text-2); font-size: 13px; }
+.ig-canvas .tick-num { fill: var(--vp-c-text-3); font-size: 10px; }
+.ig-canvas .origin { fill: var(--vp-c-text-2); }
+
+.ig-canvas .handle {
+  stroke: var(--vp-c-bg);
+  stroke-width: 2;
+  cursor: grab;
+}
+
+.ig-canvas .handle:active { cursor: grabbing; }
+
+/* Подпись с «ореолом» под цвет полотна — читается поверх линий */
+.ig-halo {
+  paint-order: stroke fill;
+  stroke: var(--vp-c-bg-soft);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+/* --- Панель значений ------------------------------------------------------ */
+
+.ig-panel {
+  min-width: 0;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.875rem;
+}
+
+/* Строка «подпись — значение». flex-wrap: длинное значение аккуратно
+ * переносится на свою строку и остаётся прижатым вправо. */
+.ig-stat {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  row-gap: 0.15rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.ig-stat:last-child { border-bottom: 0; }
+
+.ig-stat span { color: var(--vp-c-text-2); }
+
+.ig-stat strong {
+  min-width: 0;
+  margin-left: auto;
+  color: var(--vp-c-text-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Пояснение внутри панели */
+.ig-note {
+  border-top: 1px dashed var(--vp-c-divider);
+  color: var(--vp-c-text-2);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  margin: 0;
+  padding: 0.55rem 0 0.5rem;
+}
+
+/* Плашка-вывод (знак скалярного произведения и т.п.) */
+.ig-verdict {
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 0.55rem 0 0.5rem;
+  padding: 0.5rem 0.6rem;
+}
+
+.ig-verdict--pos { background: var(--vp-c-green-soft); color: var(--vp-c-green-1); }
+.ig-verdict--neg { background: var(--vp-c-red-soft); color: var(--vp-c-red-1); }
+.ig-verdict--zero { background: var(--vp-c-gray-soft); color: var(--vp-c-text-2); }
+
+/* Дроби в значениях (√3/2 и т.п., генерируются через v-html) */
+.ig-panel .frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  font-size: 0.9em;
+  line-height: 1.2;
+  margin: 0 1px;
+}
+
+.ig-panel .frac-num {
+  border-bottom: 1px solid currentColor;
+  padding: 0 2px 1px;
+  line-height: 1.25;
+}
+
+.ig-panel .frac-den {
+  padding: 1px 2px 0;
+  line-height: 1.25;
+}
+
+/* --- Метрики-плитки над широким графиком ---------------------------------- */
+
+.ig-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.ig-metric {
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+}
+
+.ig-metric-name {
+  font-size: 0.78rem;
+  margin-bottom: 0.2rem;
+  opacity: 0.75;
+}
+
+.ig-metric-val {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* --- Контролы под графиком ------------------------------------------------ */
+
+.ig-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+  margin-top: 0.75rem;
+}
+
+.ig-btn {
+  min-height: 2rem;
+  padding: 0.3rem 0.7rem;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  color: var(--vp-c-text-1);
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.ig-btn:hover:not(:disabled) {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.ig-btn:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 1px;
+}
+
+.ig-btn.active {
+  background: var(--vp-c-brand-soft);
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+
+.ig-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* Строка слайдера: подпись — ползунок — текущее значение */
+.ig-sliderline {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.ig-sliderline > .ig-slider-name {
+  color: var(--vp-c-text-2);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.ig-slider {
+  flex: 1;
+  min-height: 1.5rem;
+  accent-color: var(--vp-c-brand-1);
+}
+
+.ig-slider-value {
+  min-width: 3.5em;
+  color: var(--vp-c-text-1);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Компактный слайдер с подписью в колонке (3D-компоненты) */
+.ig-sliderrow label {
+  display: grid;
+  grid-template-columns: 3.6rem 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--vp-c-text-2);
+  font-size: 0.8rem;
+}
+
+.ig-sliderrow input {
+  width: 100%;
+  min-height: 1.5rem;
+}
+
+.ig-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--vp-c-text-2);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.ig-toggle input { accent-color: var(--vp-c-brand-1); }
+
+/* Подсказка про интерактивность */
+.ig-hint {
+  color: var(--vp-c-text-3);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  margin: 0.5rem 0 0;
+}

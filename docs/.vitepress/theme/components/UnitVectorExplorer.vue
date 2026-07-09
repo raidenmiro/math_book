@@ -1,14 +1,13 @@
 <template>
-  <figure class="unit-vector-explorer">
-    <figcaption v-if="label" class="uv-label">{{ label }}</figcaption>
+  <figure class="ig-figure unit-vector-explorer">
+    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
 
-    <div class="uv-layout">
+    <div class="ig-layout">
       <svg
         ref="svgEl"
-        class="uv-svg"
+        class="ig-canvas ig-canvas--drag"
         viewBox="0 0 360 360"
         :aria-label="`Вектор (${fmt(vx)}, ${fmt(vy)}) и его нормированная версия`"
-        style="touch-action: none; cursor: grab"
         @pointerdown="startDrag"
         @pointermove="onDrag"
         @pointerup="stopDrag"
@@ -24,6 +23,14 @@
         />
         <line class="axis" x1="30" y1="180" x2="330" y2="180" />
         <line class="axis" x1="180" y1="30" x2="180" y2="330" />
+        <text
+          v-for="t in ticks" :key="'tnx' + t"
+          class="tick-num" :x="toPx(t)" y="194" text-anchor="middle"
+        >{{ fmt(t) }}</text>
+        <text
+          v-for="t in ticks" :key="'tny' + t"
+          class="tick-num" x="172" :y="toPy(t) + 3" text-anchor="end"
+        >{{ fmt(t) }}</text>
 
         <!-- единичная окружность: все векторы длины 1 -->
         <circle class="unit-circle" :cx="cx" :cy="cy" :r="unit" />
@@ -49,27 +56,28 @@
         </text>
       </svg>
 
-      <div class="uv-values">
-        <div class="value-row">
+      <div class="ig-panel">
+        <div class="ig-stat">
           <span>Вектор v</span>
           <strong>({{ fmt(vx) }}, {{ fmt(vy) }})</strong>
         </div>
-        <div class="value-row">
+        <div class="ig-stat">
           <span>‖v‖</span>
           <strong>{{ fmt(norm) }}</strong>
         </div>
-        <div class="value-row hat-row">
+        <div class="ig-stat hat-row">
           <span>v̂ = v / ‖v‖</span>
           <strong v-if="norm > 0">({{ fmt(vx / norm) }}, {{ fmt(vy / norm) }})</strong>
           <strong v-else>—</strong>
         </div>
-        <div class="value-row hat-row">
+        <div class="ig-stat hat-row">
           <span>‖v̂‖</span>
           <strong v-if="norm > 0">1</strong>
           <strong v-else>нормировать нечего</strong>
         </div>
       </div>
     </div>
+    <p class="ig-hint">Стрелку можно двигать — тяните её прямо на графике.</p>
   </figure>
 </template>
 
@@ -198,42 +206,6 @@ function fmt(v: number) {
 </script>
 
 <style scoped>
-.unit-vector-explorer {
-  margin: 1.75rem 0;
-}
-
-.uv-label {
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
-  font-style: italic;
-  margin-bottom: 0.5rem;
-}
-
-.uv-layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(190px, 250px);
-  gap: 1rem;
-  align-items: center;
-}
-
-.uv-svg {
-  width: 100%;
-  max-width: 460px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-}
-
-.grid-line {
-  stroke: var(--vp-c-divider);
-  stroke-width: 1;
-}
-
-.axis {
-  stroke: var(--vp-c-text-3);
-  stroke-width: 1.5;
-}
-
 .unit-circle {
   fill: none;
   stroke: var(--vp-c-green-1);
@@ -264,24 +236,8 @@ function fmt(v: number) {
   fill: var(--vp-c-green-1);
 }
 
-.origin {
-  fill: var(--vp-c-text-2);
-}
-
 .handle {
   fill: var(--vp-c-brand-1);
-  stroke: var(--vp-c-bg);
-  stroke-width: 2;
-  cursor: grab;
-}
-
-.handle:active {
-  cursor: grabbing;
-}
-
-.axis-label {
-  fill: var(--vp-c-text-2);
-  font-size: 13px;
 }
 
 .coord-label,
@@ -303,52 +259,8 @@ function fmt(v: number) {
   font-size: 15px;
 }
 
-.uv-values {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 1rem;
-}
-
-.value-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-  padding: 0.55rem 0;
-}
-
-.value-row:first-child {
-  padding-top: 0;
-}
-
-.value-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.value-row span {
-  color: var(--vp-c-text-2);
-}
-
-.value-row strong {
-  color: var(--vp-c-text-1);
-  font-weight: 600;
-  text-align: right;
-}
-
 .hat-row span,
 .hat-row strong {
   color: var(--vp-c-green-1);
-}
-
-@media (max-width: 720px) {
-  .uv-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .uv-svg {
-    max-width: none;
-  }
 }
 </style>

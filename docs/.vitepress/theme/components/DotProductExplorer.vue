@@ -1,14 +1,13 @@
 <template>
-  <figure class="dot-explorer">
-    <figcaption v-if="label" class="de-label">{{ label }}</figcaption>
+  <figure class="ig-figure dot-explorer">
+    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
 
-    <div class="de-layout">
+    <div class="ig-layout">
       <svg
         ref="svgEl"
-        class="de-svg"
+        class="ig-canvas ig-canvas--drag"
         viewBox="0 0 360 360"
         :aria-label="`Скалярное произведение векторов a = (${a.x}, ${a.y}) и b = (${b.x}, ${b.y})`"
-        style="touch-action: none; cursor: grab"
         @pointerdown="startDrag"
         @pointermove="onDrag"
         @pointerup="stopDrag"
@@ -24,6 +23,14 @@
         />
         <line class="axis" x1="30" y1="180" x2="330" y2="180" />
         <line class="axis" x1="180" y1="30" x2="180" y2="330" />
+        <text
+          v-for="t in ticks" :key="'tnx' + t"
+          class="tick-num" :x="toPx(t)" y="194" text-anchor="middle"
+        >{{ fmt(t) }}</text>
+        <text
+          v-for="t in ticks" :key="'tny' + t"
+          class="tick-num" x="172" :y="toPy(t) + 3" text-anchor="end"
+        >{{ fmt(t) }}</text>
 
         <path class="angle-arc" :d="arcPath" />
 
@@ -51,40 +58,41 @@
         </text>
       </svg>
 
-      <div class="de-values">
-        <div class="value-row a-row">
+      <div class="ig-panel">
+        <div class="ig-stat a-row">
           <span>a</span>
           <strong>({{ fmt(a.x) }}, {{ fmt(a.y) }})</strong>
         </div>
-        <div class="value-row b-row">
+        <div class="ig-stat b-row">
           <span>b</span>
           <strong>({{ fmt(b.x) }}, {{ fmt(b.y) }})</strong>
         </div>
-        <div class="value-row">
+        <div class="ig-stat">
           <span>a·b</span>
           <strong>{{ dotFormula }} = {{ fmt(dot) }}</strong>
         </div>
-        <div class="value-row">
+        <div class="ig-stat">
           <span>θ</span>
           <strong>{{ thetaDeg }}°</strong>
         </div>
-        <div class="value-row">
+        <div class="ig-stat">
           <span>cos θ</span>
           <strong>{{ fmt(cosTheta) }}</strong>
         </div>
-        <div class="verdict" :class="verdict.cls">{{ verdict.text }}</div>
+        <div class="ig-verdict" :class="verdict.cls">{{ verdict.text }}</div>
       </div>
     </div>
 
-    <div class="de-controls">
-      <button v-for="p in presets" :key="p.label" type="button" @click="applyPreset(p)">
+    <div class="ig-controls">
+      <button v-for="p in presets" :key="p.label" type="button" class="ig-btn" @click="applyPreset(p)">
         {{ p.label }}
       </button>
-      <label class="proj-toggle">
+      <label class="ig-toggle proj-toggle">
         <input v-model="showProjection" type="checkbox" />
         показать проекцию a на b
       </label>
     </div>
+    <p class="ig-hint">Обе стрелки можно двигать — тяните их прямо на графике.</p>
   </figure>
 </template>
 
@@ -150,10 +158,10 @@ const dotFormula = computed(() =>
 )
 
 const verdict = computed(() => {
-  if (normA.value < 0.01 || normB.value < 0.01) return { text: 'Нулевой вектор — направления нет', cls: 'zero' }
-  if (Math.abs(cosTheta.value) < 0.05) return { text: 'a·b ≈ 0 — перпендикулярны: направления не связаны', cls: 'zero' }
-  if (cosTheta.value > 0) return { text: 'a·b > 0 — угол острый: направления похожи', cls: 'positive' }
-  return { text: 'a·b < 0 — угол тупой: направления противоположны', cls: 'negative' }
+  if (normA.value < 0.01 || normB.value < 0.01) return { text: 'Нулевой вектор — направления нет', cls: 'ig-verdict--zero' }
+  if (Math.abs(cosTheta.value) < 0.05) return { text: 'a·b ≈ 0 — перпендикулярны: направления не связаны', cls: 'ig-verdict--zero' }
+  if (cosTheta.value > 0) return { text: 'a·b > 0 — угол острый: направления похожи', cls: 'ig-verdict--pos' }
+  return { text: 'a·b < 0 — угол тупой: направления противоположны', cls: 'ig-verdict--neg' }
 })
 
 // проекция a на направление b
@@ -298,42 +306,6 @@ function wrap(v: number) {
 </script>
 
 <style scoped>
-.dot-explorer {
-  margin: 1.75rem 0;
-}
-
-.de-label {
-  color: var(--vp-c-text-2);
-  font-size: 0.9rem;
-  font-style: italic;
-  margin-bottom: 0.5rem;
-}
-
-.de-layout {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) minmax(180px, 250px);
-  gap: 1rem;
-  align-items: center;
-}
-
-.de-svg {
-  width: 100%;
-  max-width: 460px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-}
-
-.grid-line {
-  stroke: var(--vp-c-divider);
-  stroke-width: 1;
-}
-
-.axis {
-  stroke: var(--vp-c-text-3);
-  stroke-width: 1.5;
-}
-
 .angle-arc {
   fill: none;
   stroke: var(--vp-c-warning-1);
@@ -374,31 +346,12 @@ function wrap(v: number) {
   opacity: 0.75;
 }
 
-.origin {
-  fill: var(--vp-c-text-2);
-}
-
-.handle {
-  stroke: var(--vp-c-bg);
-  stroke-width: 2;
-  cursor: grab;
-}
-
-.handle:active {
-  cursor: grabbing;
-}
-
 .handle-a {
   fill: var(--vp-c-brand-1);
 }
 
 .handle-b {
   fill: var(--vp-c-green-1);
-}
-
-.axis-label {
-  fill: var(--vp-c-text-2);
-  font-size: 13px;
 }
 
 .vec-a-label,
@@ -426,36 +379,6 @@ function wrap(v: number) {
   fill: var(--vp-c-warning-1);
 }
 
-.de-values {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 1rem;
-}
-
-.value-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-  padding: 0.5rem 0;
-}
-
-.value-row:first-child {
-  padding-top: 0;
-}
-
-.value-row span {
-  color: var(--vp-c-text-2);
-  white-space: nowrap;
-}
-
-.value-row strong {
-  color: var(--vp-c-text-1);
-  font-weight: 600;
-  text-align: right;
-}
-
 .a-row span,
 .a-row strong {
   color: var(--vp-c-brand-1);
@@ -466,73 +389,7 @@ function wrap(v: number) {
   color: var(--vp-c-green-1);
 }
 
-.verdict {
-  border-radius: 6px;
-  font-size: 0.82rem;
-  font-weight: 500;
-  line-height: 1.4;
-  margin-top: 0.75rem;
-  padding: 0.5rem 0.6rem;
-}
-
-.verdict.positive {
-  background: var(--vp-c-green-soft);
-  color: var(--vp-c-green-1);
-}
-
-.verdict.negative {
-  background: var(--vp-c-red-soft);
-  color: var(--vp-c-red-1);
-}
-
-.verdict.zero {
-  background: var(--vp-c-gray-soft);
-  color: var(--vp-c-text-2);
-}
-
-.de-controls {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.6rem;
-  margin-top: 0.75rem;
-}
-
-.de-controls button {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  color: var(--vp-c-text-1);
-  cursor: pointer;
-  font-size: 0.85rem;
-  padding: 0.3rem 0.55rem;
-}
-
-.de-controls button:hover {
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-brand-1);
-}
-
-.proj-toggle {
-  align-items: center;
-  color: var(--vp-c-text-2);
-  cursor: pointer;
-  display: inline-flex;
-  font-size: 0.85rem;
-  gap: 0.35rem;
-}
-
 .proj-toggle input {
   accent-color: var(--vp-c-indigo-1);
-}
-
-@media (max-width: 720px) {
-  .de-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .de-svg {
-    max-width: none;
-  }
 }
 </style>

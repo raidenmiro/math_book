@@ -1,5 +1,6 @@
 import DefaultTheme from 'vitepress/theme'
 import './custom.css'
+import './graphs.css'
 import Insight from './components/Insight.vue'
 import FunctionPlot from './components/FunctionPlot.vue'
 import Quiz from './components/Quiz.vue'
