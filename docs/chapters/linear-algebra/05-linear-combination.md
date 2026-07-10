@@ -177,6 +177,8 @@ $$
 
 <Quiz lessonId="linear-algebra/linear-combination" />
 
+Попробуйте применить NumPy самостоятельно: [собрать общий вкус группы взвешенной комбинацией](/practice/blend-tastes).
+
 ---
 
 ## Что дальше

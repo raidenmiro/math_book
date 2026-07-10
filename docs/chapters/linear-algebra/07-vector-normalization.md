@@ -102,6 +102,8 @@ $$
 
 <Quiz lessonId="linear-algebra/vector-normalization" />
 
+Попробуйте применить NumPy самостоятельно: [интерактивное задание по стандартизации массива](/practice/normalize-array).
+
 ---
 
 ## Что дальше

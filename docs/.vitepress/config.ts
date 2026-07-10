@@ -19,6 +19,7 @@ export default defineConfig({
       { text: 'Матанализ', link: '/chapters/calculus/' },
       { text: 'Вероятность', link: '/chapters/probability/' },
       { text: 'Статистика', link: '/chapters/statistics/' },
+      { text: 'Практика Python', link: '/practice/' },
       { text: 'Обозначения', link: '/reference/notation' },
     ],
 
@@ -39,6 +40,7 @@ export default defineConfig({
             { text: '9. Скалярное произведение', link: '/chapters/linear-algebra/09-dot-product' },
             { text: '10. Косинусное сходство', link: '/chapters/linear-algebra/10-cosine-similarity' },
             { text: '11. Нормы и метрики', link: '/chapters/linear-algebra/11-vector-norms' },
+            { text: '12. Пространство, span и размерность', link: '/chapters/linear-algebra/12-span-dependence-dimension' },
           ],
         },
       ],
@@ -66,6 +68,8 @@ export default defineConfig({
           ],
         },
       ],
+      // Страницы /practice/ используют layout: page — навигация там своя
+      // (каталог задач + тулбар плейграунда), сайдбар не рендерится.
     },
 
     docFooter: {

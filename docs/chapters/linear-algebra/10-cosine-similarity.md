@@ -96,6 +96,8 @@ $$
 
 <Quiz lessonId="linear-algebra/cosine-similarity" />
 
+Попробуйте применить NumPy самостоятельно: [посчитать косинусное сходство всех пар слушателей](/practice/cosine-matrix).
+
 ---
 
 ## Что дальше

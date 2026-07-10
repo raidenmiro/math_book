@@ -113,6 +113,8 @@ $$
 
 <Quiz lessonId="linear-algebra/dot-product" />
 
+Попробуйте применить NumPy самостоятельно: [построить матрицу согласия всех пар](/practice/agreement-matrix).
+
 ---
 
 ## Что дальше

@@ -49,6 +49,18 @@ dev/              # планы и спецификации
 | `<FunctionPlot fn="sin(x)" xRange="[-5,5]" />` | Интерактивный график функции |
 | `<Quiz lessonId="linear-algebra/vectors" />` | Статический квиз из JSON |
 | `<QuizAI lessonId="..." title="..." :tags="[...]" />` | AI-генерируемый квиз (требует API-сервера) |
+| `<PythonExercisePage exercise-id="normalize-array" />` | Практика Python/NumPy в браузере через Pyodide |
+
+## Проверки проекта
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+Первая загрузка практического задания скачивает Pyodide и NumPy с jsDelivr. Подробности архитектуры и границ изоляции: [dev/features/python-exercises.md](dev/features/python-exercises.md).
 
 ## Dev-документация
 

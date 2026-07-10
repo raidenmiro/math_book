@@ -1,0 +1,4 @@
+interface:
+  display_name: "Уроки Math Book"
+  short_description: "Создание и редактура математических уроков"
+  default_prompt: "Используй $write-math-book-lesson, чтобы создать или отредактировать урок учебника."

@@ -1,4 +1,5 @@
 import DefaultTheme from 'vitepress/theme'
+import { defineAsyncComponent } from 'vue'
 import './custom.css'
 import './graphs.css'
 import Insight from './components/Insight.vue'
@@ -20,6 +21,14 @@ import NormExplorer from './components/NormExplorer.vue'
 import UnitVectorExplorer from './components/UnitVectorExplorer.vue'
 import BasisDecomposition from './components/BasisDecomposition.vue'
 import Basis3D from './components/Basis3D.vue'
+import SolveTask from './components/SolveTask.vue'
+
+const PythonExercisePage = defineAsyncComponent(
+  () => import('./features/python-exercises/components/PythonExercisePage.vue'),
+)
+const PracticeCatalog = defineAsyncComponent(
+  () => import('./features/python-exercises/components/PracticeCatalog.vue'),
+)
 
 export default {
   extends: DefaultTheme,
@@ -43,5 +52,8 @@ export default {
     app.component('UnitVectorExplorer', UnitVectorExplorer)
     app.component('BasisDecomposition', BasisDecomposition)
     app.component('Basis3D', Basis3D)
+    app.component('SolveTask', SolveTask)
+    app.component('PythonExercisePage', PythonExercisePage)
+    app.component('PracticeCatalog', PracticeCatalog)
   },
 }
