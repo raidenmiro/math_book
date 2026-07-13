@@ -22,6 +22,8 @@ import UnitVectorExplorer from './components/UnitVectorExplorer.vue'
 import BasisDecomposition from './components/BasisDecomposition.vue'
 import Basis3D from './components/Basis3D.vue'
 import SolveTask from './components/SolveTask.vue'
+import MatrixTransformer from './components/MatrixTransformer.vue'
+import TransposeDemo from './components/TransposeDemo.vue'
 
 const PythonExercisePage = defineAsyncComponent(
   () => import('./features/python-exercises/components/PythonExercisePage.vue'),
@@ -53,6 +55,8 @@ export default {
     app.component('BasisDecomposition', BasisDecomposition)
     app.component('Basis3D', Basis3D)
     app.component('SolveTask', SolveTask)
+    app.component('MatrixTransformer', MatrixTransformer)
+    app.component('TransposeDemo', TransposeDemo)
     app.component('PythonExercisePage', PythonExercisePage)
     app.component('PracticeCatalog', PracticeCatalog)
   },

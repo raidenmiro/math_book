@@ -41,6 +41,7 @@ export default defineConfig({
             { text: '10. Косинусное сходство', link: '/chapters/linear-algebra/10-cosine-similarity' },
             { text: '11. Нормы и метрики', link: '/chapters/linear-algebra/11-vector-norms' },
             { text: '12. Пространство, span и размерность', link: '/chapters/linear-algebra/12-span-dependence-dimension' },
+            { text: '13. Введение в матрицы', link: '/chapters/linear-algebra/13-matrices' },
           ],
         },
       ],
