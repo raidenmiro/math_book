@@ -29,6 +29,7 @@ export default defineConfig({
           text: 'Линейная алгебра',
           items: [
             { text: 'Обзор раздела', link: '/chapters/linear-algebra/' },
+            { text: '0. Школьная база', link: '/chapters/linear-algebra/00-school-math' },
             { text: '1. Векторы как язык данных', link: '/chapters/linear-algebra/01-vectors' },
             { text: '2. Координаты, длина и расстояние', link: '/chapters/linear-algebra/02-coordinates-length-distance' },
             { text: '3. Сложение и вычитание', link: '/chapters/linear-algebra/03-vector-arithmetic' },
