@@ -339,6 +339,35 @@ $$
 
 </Insight>
 
+<SolveTask
+  task-id="matrices-matvec-rows"
+  title="Умножь матрицу на вектор"
+  answer="-1 -1"
+  mode="sequence"
+  placeholder="Например: 1 2"
+  difficulty="1–2 минуты"
+>
+
+Вычисли $A\mathbf{x}$ для $A = \begin{pmatrix}1 & 2\\ 3 & 4\end{pmatrix}$ и $\mathbf{x} = (1,\; -1)$. Две компоненты через пробел.
+
+<template #hint>
+
+Каждая компонента результата — скалярное произведение строки $A$ на $\mathbf{x}$.
+
+</template>
+
+<template #solution>
+
+$$
+A\mathbf{x} = \begin{pmatrix}1\cdot 1 + 2\cdot(-1)\\ 3\cdot 1 + 4\cdot(-1)\end{pmatrix} = \begin{pmatrix}-1\\ -1\end{pmatrix}.
+$$
+
+По столбцам: $1\cdot(1, 3) - 1\cdot(2, 4) = (-1, -1)$ — сходится. Ответ: $(-1,\; -1)$.
+
+</template>
+
+</SolveTask>
+
 ---
 
 ## Пригодится позже: эквивалентные матрицы

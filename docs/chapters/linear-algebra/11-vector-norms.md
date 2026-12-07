@@ -164,6 +164,39 @@ $$
 
 </SolveTask>
 
+<SolveTask
+  task-id="norms-l2-distance"
+  title="Найди расстояние по прямой"
+  answer="5"
+  mode="number"
+  placeholder="Одно число"
+  difficulty="1–2 минуты"
+>
+
+Найди $L_2$-расстояние между точками $\mathbf{a} = (1,\; 2)$ и $\mathbf{b} = (4,\; 6)$.
+
+<template #hint>
+
+Расстояние — норма разности: $\|\mathbf{a} - \mathbf{b}\|_2$.
+
+</template>
+
+<template #solution>
+
+$$
+\mathbf{a} - \mathbf{b} = (-3,\; -4),
+$$
+
+$$
+\|\mathbf{a} - \mathbf{b}\|_2 = \sqrt{9 + 16} = 5.
+$$
+
+Для сравнения: $L_1$-расстояние здесь $7$, а $L_\infty$ — $4$. Ответ: $5$.
+
+</template>
+
+</SolveTask>
+
 ---
 
 ## Мини-кейс: задача для аналитика

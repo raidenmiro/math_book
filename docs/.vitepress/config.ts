@@ -84,7 +84,7 @@ export default defineConfig({
     },
 
     editLink: {
-      pattern: 'https://github.com/your-repo/math-book/edit/main/docs/:path',
+      pattern: 'https://github.com/raidenmiro/math_book/edit/master/docs/:path',
       text: 'Редактировать на GitHub',
     },
 
