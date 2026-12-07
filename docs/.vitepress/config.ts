@@ -1,4 +1,6 @@
 import { defineConfig } from 'vitepress'
+import { katex } from '@mdit/plugin-katex'
+import { isStrictError, katexOptions } from './math'
 
 export default defineConfig({
   title: 'Учебник по математике',
@@ -6,7 +8,14 @@ export default defineConfig({
   lang: 'ru-RU',
 
   markdown: {
-    math: true,
+    // Формулы: общий движок KaTeX, настройки и макросы — в ./math.ts
+    config: (md) => {
+      md.use(katex, {
+        ...katexOptions,
+        delimiters: 'dollars',
+        logger: (code: string) => (isStrictError(code) ? 'error' : 'ignore'),
+      })
+    },
   },
 
   // уроки ссылаются на ещё не написанные страницы («скоро»)

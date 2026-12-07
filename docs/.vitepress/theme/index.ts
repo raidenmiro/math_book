@@ -1,5 +1,6 @@
 import DefaultTheme from 'vitepress/theme'
 import { defineAsyncComponent } from 'vue'
+import 'katex/dist/katex.min.css'
 import './custom.css'
 import './graphs.css'
 import Insight from './components/Insight.vue'
