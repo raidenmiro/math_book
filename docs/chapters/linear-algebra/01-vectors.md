@@ -147,6 +147,31 @@ $$
 
 </Insight>
 
+<SolveTask
+  task-id="vectors-read-component"
+  title="Найди компоненту по номеру"
+  answer="4"
+  mode="number"
+  placeholder="Одно число"
+  difficulty="до минуты"
+>
+
+Дан вектор $\mathbf{v} = (7,\; -2,\; 4,\; 0)$. Чему равна компонента $v_3$?
+
+<template #hint>
+
+Нумерация в математике начинается с единицы: $v_1$ — первое число в скобках.
+
+</template>
+
+<template #solution>
+
+Считаем слева направо: $v_1 = 7$, $v_2 = -2$, $v_3 = 4$. В numpy это был бы `v[2]`, потому что там счёт идёт с нуля. Ответ: $4$.
+
+</template>
+
+</SolveTask>
+
 ---
 
 ## Коротко

@@ -159,6 +159,35 @@ $$
 
 </Insight>
 
+<SolveTask
+  task-id="basis-vectors-assemble-3d"
+  title="Собери вектор по рецепту"
+  answer="3 -2 1"
+  mode="sequence"
+  placeholder="Например: 1 2 3"
+  difficulty="до минуты"
+>
+
+Запиши координаты вектора $3\mathbf{e}_1 - 2\mathbf{e}_2 + \mathbf{e}_3$ в $\mathbb{R}^3$. Три числа через пробел.
+
+<template #hint>
+
+Коэффициент при $\mathbf{e}_i$ — это и есть $i$-я координата.
+
+</template>
+
+<template #solution>
+
+$$
+3(1, 0, 0) - 2(0, 1, 0) + 1(0, 0, 1) = (3,\; -2,\; 1).
+$$
+
+Ответ: $(3,\; -2,\; 1)$.
+
+</template>
+
+</SolveTask>
+
 ---
 
 ## Коротко
