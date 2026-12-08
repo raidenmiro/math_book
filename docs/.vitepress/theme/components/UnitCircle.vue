@@ -41,7 +41,7 @@
         <text class="angle-label" :x="angleLabelPos.x" :y="angleLabelPos.y" text-anchor="middle">{{ displayAngle }}°</text>
       </svg>
 
-      <div class="ig-panel">
+      <div class="ig-panel ig-panel--frac">
         <div class="ig-stat">
           <span>Угол</span>
           <strong v-html="angleHtml" />

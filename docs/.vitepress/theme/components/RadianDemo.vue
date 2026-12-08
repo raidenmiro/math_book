@@ -64,16 +64,18 @@
       </svg>
 
       <!-- Info panel -->
-      <div class="ig-panel">
+      <div class="ig-panel ig-panel--frac">
         <div class="ig-stat"><span>Угол</span><strong>{{ degStr }}</strong></div>
         <div class="ig-stat"><span>Радианы</span><strong v-html="radHtml" /></div>
         <div class="ig-stat"><span>Дуга / радиус</span><strong>= <span v-html="radHtml" /></strong></div>
 
         <div class="legend">
-          <div class="leg-title">Отрезков по 1 рад ≈ 57.3°:</div>
-          <div v-for="item in legendItems" :key="item.idx" class="leg-row">
-            <span class="swatch" :class="`c${item.idx % 6}-fill`" />
-            <span>{{ item.label }}</span>
+          <div class="leg-title">Отрезки дуги, в радианах (1 рад ≈ 57.3°):</div>
+          <div class="leg-rows">
+            <div v-for="item in legendItems" :key="item.idx" class="leg-row">
+              <span class="swatch" :class="`c${item.idx % 6}-fill`" />
+              <span>{{ item.label }}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -220,11 +222,11 @@ const radHtml = computed(() => toFracHtml(radStr.value))
 const legendItems = computed(() => {
   const items: { idx: number; label: string }[] = []
   for (let i = 0; i < fullRadians.value; i++) {
-    items.push({ idx: i, label: `Отрезок ${i + 1}: 1 рад` })
+    items.push({ idx: i, label: '1' })
   }
   if (partialRad.value > 0.01) {
     const n = fullRadians.value
-    items.push({ idx: n, label: `Отрезок ${n + 1}: ${partialRad.value.toFixed(2)} рад` })
+    items.push({ idx: n, label: partialRad.value.toFixed(2) })
   }
   return items
 })
@@ -313,7 +315,16 @@ function updateAngle(e: PointerEvent) {
   min-height: 2rem;
 }
 .leg-title { color: var(--vp-c-text-2); font-size: 0.8rem; margin-bottom: 0.4rem; }
-.leg-row { display: flex; align-items: center; font-size: 0.85rem; padding: 0.15rem 0; }
+/* Отрезков бывает до 7 — место под две строки зарезервировано заранее,
+ * чтобы панель не меняла высоту при движении слайдера */
+.leg-rows {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.25rem 0.7rem;
+  min-height: 3.35rem;
+}
+.leg-row { display: flex; align-items: center; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 
 .swatch {
   display: inline-block;
