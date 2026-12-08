@@ -39,9 +39,11 @@ tags: [norm, distance, metric, l1, l2, linf]
 В $\mathbb{R}^n$ формулы те же:
 
 $$
-\|\mathbf{v}\|_1 = \sum_{i=1}^n |v_i|, \qquad
-\|\mathbf{v}\|_2 = \sqrt{\sum_{i=1}^n v_i^2}, \qquad
-\|\mathbf{v}\|_\infty = \max_i |v_i|
+\begin{aligned}
+\|\mathbf{v}\|_1 &= \sum_{i=1}^n |v_i| \\
+\|\mathbf{v}\|_2 &= \sqrt{\sum_{i=1}^n v_i^2} \\
+\|\mathbf{v}\|_\infty &= \max_i |v_i|
+\end{aligned}
 $$
 
 Договорённость на весь учебник: <MathTip t="norm-p">$\|\mathbf{v}\|$</MathTip> без индекса — всегда $L_2$.
@@ -98,7 +100,7 @@ $L_1$ — сумма модулей компонент. Минусы отбра�
 Складываем модули:
 
 $$
-\|\mathbf{v}\|_1 = |-2| + |5| + |-6| = 2 + 5 + 6 = 13.
+\|\mathbf{v}\|_1 = |{-2}| + |5| + |{-6}| = 2 + 5 + 6 = 13.
 $$
 
 Ответ: $13$.
@@ -169,7 +171,7 @@ $$
 Разность: $\mathbf{a} - \mathbf{b} = (9,\; -7,\; 0)$. Берём максимум модулей:
 
 $$
-\|\mathbf{a} - \mathbf{b}\|_\infty = \max(|9|,\; |-7|,\; |0|) = 9.
+\|\mathbf{a} - \mathbf{b}\|_\infty = \max(|9|,\; |{-7}|,\; |0|) = 9.
 $$
 
 Сильнее всего вкусы расходятся по року — на $9$ часов. Ответ: $9$.

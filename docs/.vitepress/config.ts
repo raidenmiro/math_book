@@ -23,12 +23,12 @@ export default defineConfig({
 
   themeConfig: {
     nav: [
-      { text: 'Главная', link: '/' },
+      // «Главная» не нужна: на неё ведёт название учебника слева
       { text: 'Линейная алгебра', link: '/chapters/linear-algebra/' },
       { text: 'Матанализ', link: '/chapters/calculus/' },
       { text: 'Вероятность', link: '/chapters/probability/' },
       { text: 'Статистика', link: '/chapters/statistics/' },
-      { text: 'Практика Python', link: '/practice/' },
+      { text: 'Практика', link: '/practice/' },
       { text: 'Обозначения', link: '/reference/notation' },
     ],
 
@@ -90,7 +90,32 @@ export default defineConfig({
 
     search: {
       provider: 'local',
+      options: {
+        translations: {
+          button: { buttonText: 'Поиск', buttonAriaLabel: 'Поиск' },
+          modal: {
+            displayDetails: 'Подробнее',
+            resetButtonTitle: 'Очистить',
+            backButtonTitle: 'Закрыть поиск',
+            noResultsText: 'Ничего не нашлось по запросу',
+            footer: {
+              selectText: 'выбрать',
+              navigateText: 'перейти',
+              closeText: 'закрыть',
+            },
+          },
+        },
+      },
     },
+
+    // Подписи интерфейса темы по-русски
+    outline: { label: 'На этой странице' },
+    returnToTopLabel: 'Наверх',
+    sidebarMenuLabel: 'Меню',
+    darkModeSwitchLabel: 'Тема',
+    lightModeSwitchTitle: 'Светлая тема',
+    darkModeSwitchTitle: 'Тёмная тема',
+    skipToContentLabel: 'К содержанию',
 
     editLink: {
       pattern: 'https://github.com/raidenmiro/math_book/edit/master/docs/:path',
