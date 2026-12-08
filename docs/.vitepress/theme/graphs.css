@@ -29,7 +29,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(200px, 240px);
   gap: 0.9rem;
-  align-items: center;
+  /* start, а не center: если высота панели меняется, график не «плавает» */
+  align-items: start;
 }
 
 @container (max-width: 560px) {
@@ -103,32 +104,42 @@
   font-size: 0.875rem;
 }
 
-/* Строка «подпись — значение». flex-wrap: длинное значение аккуратно
- * переносится на свою строку и остаётся прижатым вправо. */
+/* Строка «подпись — значение». Высота строки не должна зависеть от
+ * значения, иначе панель и слайдеры под ней прыгают во время движения:
+ * всё в одну строку, подпись при нехватке места обрезается многоточием,
+ * значение не переносится, цифры одной ширины. */
 .ig-stat {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   column-gap: 0.75rem;
-  row-gap: 0.15rem;
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--vp-c-divider);
 }
 
 .ig-stat:last-child { border-bottom: 0; }
 
-.ig-stat span { color: var(--vp-c-text-2); }
+.ig-stat > span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--vp-c-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .ig-stat strong {
-  min-width: 0;
+  flex: none;
   margin-left: auto;
   color: var(--vp-c-text-1);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
+
+/* Панель, где значение бывает дробью (√3/2): строки сразу под дробь */
+.ig-panel--frac .ig-stat { min-height: 3.25rem; }
 
 /* Пояснение внутри панели */
 .ig-note {
@@ -147,6 +158,8 @@
   font-weight: 500;
   line-height: 1.4;
   margin: 0.55rem 0 0.5rem;
+  /* место под две строки: смена вывода не меняет высоту панели */
+  min-height: calc(2 * 1.4em + 1rem);
   padding: 0.5rem 0.6rem;
 }
 
@@ -272,6 +285,7 @@
 }
 
 .ig-slider-value {
+  flex: none;
   min-width: 3.5em;
   color: var(--vp-c-text-1);
   font-size: 0.9rem;

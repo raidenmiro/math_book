@@ -1,0 +1,150 @@
+/* ---------------------------------------------------------------------------
+ * Движок интерактивов: спокойная «чертёжная» подача.
+ * Плоскость без рамок, тонкие линии, живая формула вместо таблицы,
+ * короткий список «Попробуй». Дополняет дизайн-систему .ig-* из graphs.css.
+ * ------------------------------------------------------------------------- */
+
+/* --- Цвета объектов: класс задаёт --ig-c ---------------------------------- */
+.ig-c-brand { --ig-c: var(--vp-c-brand-1); }
+.ig-c-green { --ig-c: var(--vp-c-green-1); }
+.ig-c-indigo { --ig-c: var(--vp-c-indigo-1); }
+.ig-c-warning { --ig-c: var(--vp-c-warning-1); }
+.ig-c-red { --ig-c: var(--vp-c-red-1); }
+.ig-c-muted { --ig-c: var(--vp-c-text-3); }
+
+/* --- Плоскость ------------------------------------------------------------- */
+.ig-canvas.ig-plane {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.ig-plane .grid-line { stroke: var(--vp-c-divider); stroke-opacity: 0.55; }
+.ig-plane .axis { stroke: var(--vp-c-text-3); stroke-width: 1; }
+.ig-plane .tick-num { fill: var(--vp-c-text-3); font-size: 9px; }
+.ig-plane .axis-label { fill: var(--vp-c-text-3); font-size: 12px; font-style: italic; }
+.ig-plane .origin { fill: var(--vp-c-text-2); }
+.ig-canvas.is-dragging { cursor: grabbing; }
+
+/* --- Стрелка --------------------------------------------------------------- */
+.ig-arrow line { stroke: var(--ig-c); stroke-linecap: round; }
+.ig-arrow polygon { fill: var(--ig-c); }
+.ig-arrow.is-dashed line { stroke-dasharray: 5 4; }
+.ig-arrow.is-faded { opacity: 0.4; }
+.ig-arrow-label {
+  fill: var(--ig-c);
+  font-family: var(--vp-font-family-base);
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 600;
+  paint-order: stroke fill;
+  stroke: var(--vp-c-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+/* --- Ручки: маленькие, с мягким ореолом при захвате ------------------------ */
+.ig-plane .ig-handle {
+  fill: var(--ig-c);
+  stroke: var(--vp-c-bg);
+  stroke-width: 2;
+  transition: r 0.12s ease-out;
+}
+.ig-plane .ig-handle.is-active {
+  stroke: var(--ig-c);
+  stroke-opacity: 0.18;
+  stroke-width: 14;
+}
+
+/* --- Раскладка «чертёж + формула» ------------------------------------------ */
+.ig-explore {
+  border-top: 1px solid var(--vp-c-divider);
+  border-bottom: 1px solid var(--vp-c-divider);
+  padding: 1rem 0 0.9rem;
+}
+.ig-explore-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  gap: 1.25rem;
+  align-items: start;
+}
+@container (max-width: 600px) {
+  .ig-explore-grid { grid-template-columns: 1fr; }
+  .ig-explore-grid .ig-canvas { max-width: 420px; margin: 0 auto; }
+}
+
+/* --- Живая формула --------------------------------------------------------- */
+.ig-readout { font-variant-numeric: tabular-nums; }
+.ig-figure .ig-eq {
+  color: var(--vp-c-text-1);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin: 0;
+}
+.ig-figure .ig-eq + .ig-eq { margin-top: 0.15rem; }
+.ig-eq i { font-family: 'Times New Roman', serif; font-size: 1.12em; }
+.ig-eq .ig-res { font-weight: 700; }
+.ig-figure .ig-eq-note {
+  color: var(--vp-c-text-2);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin: 0.6rem 0 0;
+}
+.ig-col-brand { color: var(--vp-c-brand-1); }
+.ig-col-green { color: var(--vp-c-green-1); }
+.ig-col-indigo { color: var(--vp-c-indigo-1); }
+.ig-col-warning { color: var(--vp-c-warning-1); }
+.ig-col-muted { color: var(--vp-c-text-3); }
+
+/* --- Шкала знака ----------------------------------------------------------- */
+.ig-scale { display: block; width: 100%; max-width: 280px; margin: 0.7rem 0 0.2rem; }
+.ig-scale-track { stroke: var(--vp-c-divider); stroke-width: 6; stroke-linecap: round; }
+.ig-scale-zero { stroke: var(--vp-c-text-3); stroke-width: 1; }
+.ig-scale-fill, .ig-scale-dot { transition: x 0.15s, width 0.15s, cx 0.15s; }
+.ig-scale-fill.is-pos, .ig-scale-dot.is-pos { fill: var(--vp-c-green-1); }
+.ig-scale-fill.is-neg, .ig-scale-dot.is-neg { fill: var(--vp-c-red-1); }
+.ig-scale-dot.is-zero { fill: var(--vp-c-text-2); }
+.ig-scale-txt { fill: var(--vp-c-text-3); font-size: 10px; }
+
+/* --- «Попробуй» ------------------------------------------------------------ */
+.ig-try { margin-top: 0.9rem; }
+.ig-figure .ig-try-head {
+  color: var(--vp-c-text-3);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.3rem;
+  text-transform: uppercase;
+}
+.ig-try ol { list-style: none; margin: 0; padding: 0; }
+.ig-try li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  color: var(--vp-c-text-2);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 0.2rem 0;
+  transition: color 0.3s;
+}
+.ig-try-mark {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1.5px solid var(--vp-c-text-3);
+  border-radius: 50%;
+  transform: translateY(-0.05rem);
+  transition: background-color 0.3s, border-color 0.3s;
+}
+.ig-try li.done { color: var(--vp-c-text-1); }
+.ig-try li.done .ig-try-mark { background: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); }
+.ig-try .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ig-scale-fill, .ig-scale-dot, .ig-try li, .ig-try-mark { transition: none; }
+}

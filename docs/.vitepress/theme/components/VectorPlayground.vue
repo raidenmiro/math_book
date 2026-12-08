@@ -1,280 +1,113 @@
 <template>
-  <figure class="ig-figure vector-playground">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
-
-    <div class="ig-layout">
-      <svg
-        ref="svgEl"
-        class="ig-canvas ig-canvas--drag"
-        viewBox="0 0 360 360"
-        :aria-label="`Вектор (${vx}, ${vy}) на координатной плоскости`"
-        @pointerdown="startDrag"
-        @pointermove="onDrag"
-        @pointerup="stopDrag"
-        @pointercancel="stopDrag"
+  <figure class="ig-figure ig-explore vector-playground">
+    <div class="ig-explore-grid">
+      <PlaneCanvas
+        :handles="[{ id: 'v', at: { ...v }, from: { x: 0, y: 0 } }]"
+        :aria-label="`Вектор ${fmtVec(v)} на координатной плоскости`"
+        @move="(_, at) => Object.assign(v, at)"
+        @dragging="busy = $event"
       >
-        <line
-          v-for="t in ticks" :key="'gv' + t"
-          class="grid-line" :x1="toPx(t)" y1="30" :x2="toPx(t)" y2="330"
-        />
-        <line
-          v-for="t in ticks" :key="'gh' + t"
-          class="grid-line" x1="30" :y1="toPy(t)" x2="330" :y2="toPy(t)"
-        />
-        <line class="axis" x1="30" y1="180" x2="330" y2="180" />
-        <line class="axis" x1="180" y1="30" x2="180" y2="330" />
+        <line class="x-step" :x1="toPx(0)" :y1="toPy(0)" :x2="toPx(v.x)" :y2="toPy(0)" />
+        <line class="y-step" :x1="toPx(v.x)" :y1="toPy(0)" :x2="toPx(v.x)" :y2="toPy(v.y)" />
+        <PlaneArrow :to="v" label="v" />
+        <text v-if="v.x !== 0" class="step-num ig-col-fill-green" :x="(toPx(0) + toPx(v.x)) / 2" :y="v.y >= 0 ? 196 : 170" text-anchor="middle">
+          {{ fmt(v.x) }}
+        </text>
         <text
-          v-for="t in ticks" :key="'tnx' + t"
-          class="tick-num" :x="toPx(t)" y="194" text-anchor="middle"
-        >{{ fmt(t) }}</text>
-        <text
-          v-for="t in ticks" :key="'tny' + t"
-          class="tick-num" x="172" :y="toPy(t) + 3" text-anchor="end"
-        >{{ fmt(t) }}</text>
-
-        <line class="x-line" x1="180" y1="180" :x2="tip.x" y2="180" />
-        <line class="y-line" :x1="tip.x" y1="180" :x2="tip.x" :y2="tip.y" />
-
-        <line class="vector" x1="180" y1="180" :x2="shaft.x" :y2="shaft.y" />
-        <polygon class="vector-head" :points="arrowHead" />
-
-        <circle class="origin" cx="180" cy="180" r="4" />
-        <circle class="handle" :cx="tip.x" :cy="tip.y" r="9" />
-
-        <text class="axis-label" x="334" y="174">x</text>
-        <text class="axis-label" x="188" y="34">y</text>
-
-        <text class="coord-label" :x="coordLabelPos.x" :y="coordLabelPos.y" :text-anchor="coordLabelPos.anchor">
-          ({{ fmt(vx) }}, {{ fmt(vy) }})
+          v-if="v.y !== 0"
+          class="step-num ig-col-fill-indigo"
+          :x="v.x >= 0 ? toPx(v.x) + 7 : toPx(v.x) - 7"
+          :y="(toPy(0) + toPy(v.y)) / 2 + 4"
+          :text-anchor="v.x >= 0 ? 'start' : 'end'"
+        >
+          {{ fmt(v.y) }}
         </text>
-        <text v-if="vx !== 0" class="x-comp-label" :x="(180 + tip.x) / 2" :y="vy >= 0 ? 198 : 166" text-anchor="middle">
-          {{ fmt(vx) }}
-        </text>
-        <text v-if="vy !== 0" class="y-comp-label" :x="vx >= 0 ? tip.x + 8 : tip.x - 8" :y="(180 + tip.y) / 2" :text-anchor="vx >= 0 ? 'start' : 'end'">
-          {{ fmt(vy) }}
-        </text>
-      </svg>
+      </PlaneCanvas>
 
-      <div class="ig-panel">
-        <div class="ig-stat">
-          <span>Вектор</span>
-          <strong>({{ fmt(vx) }}, {{ fmt(vy) }})</strong>
-        </div>
-        <div class="ig-stat x-row">
-          <span>Шаг по x</span>
-          <strong>{{ fmt(vx) }}</strong>
-        </div>
-        <div class="ig-stat y-row">
-          <span>Шаг по y</span>
-          <strong>{{ fmt(vy) }}</strong>
-        </div>
-        <div class="ig-stat">
-          <span>‖v‖ = √(x² + y²)</span>
-          <strong>√{{ fmt(normSq) }} ≈ {{ fmt(norm) }}</strong>
-        </div>
-        <div class="ig-stat">
-          <span>Угол с осью x</span>
-          <strong>{{ angleDeg }}°</strong>
-        </div>
+      <div class="ig-readout">
+        <p class="ig-eq">
+          <i>v</i> = (<span class="ig-col-green">{{ fmt(v.x) }}</span>, <span class="ig-col-indigo">{{ fmt(v.y) }}</span>)
+        </p>
+        <p class="ig-eq-note">
+          <span class="ig-col-green">{{ step(v.x, 'вправо', 'влево') }}</span>,
+          затем <span class="ig-col-indigo">{{ step(v.y, 'вверх', 'вниз') }}</span>.
+        </p>
+        <p class="ig-eq" style="margin-top: 0.7rem">
+          ‖<i>v</i>‖ = √(<span class="ig-col-green">{{ wrap(v.x) }}</span>² + <span class="ig-col-indigo">{{ wrap(v.y) }}</span>²)
+          = <span class="ig-res">{{ fmt(norm(v)) }}</span>
+        </p>
       </div>
     </div>
 
-    <div class="ig-controls">
-      <button v-for="p in presets" :key="p.label" type="button" class="ig-btn" @click="setVector(p.x, p.y)">
-        {{ p.label }}
-      </button>
-    </div>
-    <p class="ig-hint">Стрелку можно двигать — тяните её прямо на графике.</p>
+    <TryList v-if="tries" :tries="t" />
+    <figcaption v-if="label" class="ig-caption caption-below">
+      {{ label }}
+    </figcaption>
   </figure>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
+import PlaneCanvas from '../interactive/PlaneCanvas.vue'
+import PlaneArrow from '../interactive/PlaneArrow.vue'
+import TryList from '../interactive/TryList.vue'
+import { useTries } from '../interactive/tries'
+import { fmt, fmtVec, norm, toPx, toPy, wrap, type Vec } from '../interactive/plane'
 
 const props = withDefaults(defineProps<{
   x?: number
   y?: number
   label?: string
+  /** Показывать список «Попробуй». */
+  tries?: boolean
 }>(), {
   x: 3,
   y: 2,
+  tries: true,
 })
 
-const svgEl = ref<SVGSVGElement | null>(null)
-const dragging = ref(false)
-const grab = ref({ x: 0, y: 0 })
-const vx = ref(props.x)
-const vy = ref(props.y)
+const v = reactive<Vec>({ x: props.x, y: props.y })
+const busy = ref(false)
 
-const cx = 180
-const cy = 180
-const unit = 30 // px per 1
-const ticks = [-4, -3, -2, -1, 1, 2, 3, 4]
-
-const presets = [
-  { label: '(3, 4)', x: 3, y: 4 },
-  { label: '(4, 0)', x: 4, y: 0 },
-  { label: '(0, 3)', x: 0, y: 3 },
-  { label: '(−2, 3)', x: -2, y: 3 },
-  { label: '(−3, −3)', x: -3, y: -3 },
-]
-
-function toPx(x: number) { return cx + x * unit }
-function toPy(y: number) { return cy - y * unit }
-
-const tip = computed(() => ({ x: toPx(vx.value), y: toPy(vy.value) }))
-
-// shaft ends slightly before the tip so the arrowhead is not overdrawn
-const shaft = computed(() => {
-  const dx = tip.value.x - cx
-  const dy = tip.value.y - cy
-  const len = Math.hypot(dx, dy)
-  if (len < 1) return { x: cx, y: cy }
-  const k = Math.max(len - 10, 0) / len
-  return { x: cx + dx * k, y: cy + dy * k }
-})
-
-const arrowHead = computed(() => {
-  const dx = tip.value.x - cx
-  const dy = tip.value.y - cy
-  const len = Math.hypot(dx, dy)
-  if (len < 1) return ''
-  const ux = dx / len
-  const uy = dy / len
-  const bx = tip.value.x - ux * 14
-  const by = tip.value.y - uy * 14
-  return `${tip.value.x},${tip.value.y} ${bx - uy * 5.5},${by + ux * 5.5} ${bx + uy * 5.5},${by - ux * 5.5}`
-})
-
-const normSq = computed(() => vx.value * vx.value + vy.value * vy.value)
-const norm = computed(() => Math.sqrt(normSq.value))
-const angleDeg = computed(() => {
-  if (vx.value === 0 && vy.value === 0) return 0
-  let deg = Math.atan2(vy.value, vx.value) * 180 / Math.PI
-  if (deg < 0) deg += 360
-  return Math.round(deg)
-})
-
-const coordLabelPos = computed(() => {
-  const { x, y } = tip.value
-  const yPos = y <= cy ? y - 16 : y + 28
-  if (x + 90 < 350) return { x: x + 12, y: yPos, anchor: 'start' }
-  return { x: x - 12, y: yPos, anchor: 'end' }
-})
-
-function setVector(x: number, y: number) {
-  vx.value = x
-  vy.value = y
+function step(n: number, plus: string, minus: string) {
+  if (n === 0) return 'на месте'
+  return `${fmt(Math.abs(n))} ${n > 0 ? plus : minus}`
 }
 
-function startDrag(e: PointerEvent) {
-  const p = eventPoint(e)
-  if (!p) return
-  dragging.value = true
-  // ухватились за стрелку — двигаем её без прыжка, сохраняя точку захвата
-  const near = distToSegment(p, { x: cx, y: cy }, tip.value) < 24
-  const pd = { x: (p.sx - cx) / unit, y: (cy - p.sy) / unit }
-  grab.value = near ? { x: vx.value - pd.x, y: vy.value - pd.y } : { x: 0, y: 0 }
-  ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
-  updateVector(e)
-}
-function onDrag(e: PointerEvent) {
-  if (!dragging.value) return
-  updateVector(e)
-}
-function stopDrag() {
-  dragging.value = false
-}
-function eventPoint(e: PointerEvent) {
-  const el = svgEl.value
-  if (!el) return null
-  const rect = el.getBoundingClientRect()
-  return {
-    sx: (e.clientX - rect.left) / rect.width * 360,
-    sy: (e.clientY - rect.top) / rect.height * 360,
-  }
-}
-function distToSegment(p: { sx: number; sy: number }, s: { x: number; y: number }, t: { x: number; y: number }) {
-  const dx = t.x - s.x
-  const dy = t.y - s.y
-  const len2 = dx * dx + dy * dy
-  let k = len2 > 0 ? ((p.sx - s.x) * dx + (p.sy - s.y) * dy) / len2 : 0
-  k = Math.max(0, Math.min(1, k))
-  return Math.hypot(p.sx - (s.x + k * dx), p.sy - (s.y + k * dy))
-}
-function updateVector(e: PointerEvent) {
-  const p = eventPoint(e)
-  if (!p) return
-  vx.value = clamp(Math.round(((p.sx - cx) / unit + grab.value.x) * 2) / 2, -4.5, 4.5)
-  vy.value = clamp(Math.round(((cy - p.sy) / unit + grab.value.y) * 2) / 2, -4.5, 4.5)
-}
+const visited13 = ref(false)
+watch(v, () => { if (v.x === 1 && v.y === 3) visited13.value = true })
 
-function clamp(v: number, min: number, max: number) {
-  return Math.min(Math.max(v, min), max)
-}
-
-function fmt(v: number) {
-  return Number(v.toFixed(2)).toString().replace('-', '−')
-}
+const t = useTries('vector-playground', [
+  {
+    id: 'minus',
+    text: 'Поставь конец в (−2, 3). Что значит минус у первой координаты?',
+    check: () => v.x === -2 && v.y === 3,
+  },
+  {
+    id: 'order',
+    text: 'Сравни (1, 3) и (3, 1): числа те же, стрелки разные. Порядок координат — часть вектора.',
+    check: () => visited13.value && v.x === 3 && v.y === 1,
+  },
+  {
+    id: 'five',
+    text: 'Найди вектор длины ровно 5, который не лежит на оси.',
+    check: () => v.x !== 0 && v.y !== 0 && Math.abs(norm(v) - 5) < 1e-9,
+  },
+], busy)
 </script>
 
 <style scoped>
-.vector {
-  stroke: var(--vp-c-brand-1);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-
-.vector-head {
-  fill: var(--vp-c-brand-1);
-}
-
-.x-line {
-  stroke: var(--vp-c-green-1);
-  stroke-dasharray: 6 5;
-  stroke-width: 2.5;
-}
-
-.y-line {
-  stroke: var(--vp-c-indigo-1);
-  stroke-dasharray: 6 5;
-  stroke-width: 2.5;
-}
-
-.handle {
-  fill: var(--vp-c-brand-1);
-}
-
-.coord-label,
-.x-comp-label,
-.y-comp-label {
-  font-size: 13px;
+.x-step, .y-step { stroke-width: 1.25; stroke-dasharray: 4 3; }
+.x-step { stroke: var(--vp-c-green-1); }
+.y-step { stroke: var(--vp-c-indigo-1); }
+.step-num {
+  font-size: 11px;
   font-weight: 600;
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
-  stroke-width: 5px;
-  stroke-linejoin: round;
+  stroke: var(--vp-c-bg);
+  stroke-width: 4px;
 }
-
-.coord-label {
-  fill: var(--vp-c-text-1);
-}
-
-.x-comp-label {
-  fill: var(--vp-c-green-1);
-}
-
-.y-comp-label {
-  fill: var(--vp-c-indigo-1);
-}
-
-.x-row span,
-.x-row strong {
-  color: var(--vp-c-green-1);
-}
-
-.y-row span,
-.y-row strong {
-  color: var(--vp-c-indigo-1);
-}
+.ig-col-fill-green { fill: var(--vp-c-green-1); }
+.ig-col-fill-indigo { fill: var(--vp-c-indigo-1); }
+.caption-below { margin: 0.6rem 0 0; font-style: normal; font-size: 0.8rem; color: var(--vp-c-text-3); }
 </style>
