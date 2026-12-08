@@ -1,6 +1,8 @@
 <template>
   <figure class="ig-figure radian-demo">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
 
     <div class="ig-layout rd-layout">
       <!-- Circle -->
@@ -48,7 +50,7 @@
         <circle class="origin" cx="160" cy="160" r="4" />
 
         <!-- Draggable endpoint -->
-        <circle class="drag-pt" :cx="ptX" :cy="ptY" r="9" />
+        <circle class="drag-pt" :cx="ptX" :cy="ptY" r="6.5" />
 
         <!-- Angle display -->
         <text class="ang-text" x="197" y="151">{{ degStr }}</text>
@@ -65,12 +67,20 @@
 
       <!-- Info panel -->
       <div class="ig-panel ig-panel--frac">
-        <div class="ig-stat"><span>Угол</span><strong>{{ degStr }}</strong></div>
-        <div class="ig-stat"><span>Радианы</span><strong v-html="radHtml" /></div>
-        <div class="ig-stat"><span>Дуга / радиус</span><strong>= <span v-html="radHtml" /></strong></div>
+        <div class="ig-stat">
+          <span>Угол</span><strong>{{ degStr }}</strong>
+        </div>
+        <div class="ig-stat">
+          <span>Радианы</span><strong v-html="radHtml" />
+        </div>
+        <div class="ig-stat">
+          <span>Дуга / радиус</span><strong>= <span v-html="radHtml" /></strong>
+        </div>
 
         <div class="legend">
-          <div class="leg-title">Отрезки дуги, в радианах (1 рад ≈ 57.3°):</div>
+          <div class="leg-title">
+            Отрезки дуги, в радианах (1 рад ≈ 57.3°):
+          </div>
           <div class="leg-rows">
             <div v-for="item in legendItems" :key="item.idx" class="leg-row">
               <span class="swatch" :class="`c${item.idx % 6}-fill`" />
@@ -83,7 +93,9 @@
 
     <!-- Straightened arc bar -->
     <div class="bar-section">
-      <div class="bar-title">Та же дуга, «распрямлённая» — по одному радиусу:</div>
+      <div class="bar-title">
+        Та же дуга, «распрямлённая» — по одному радиусу:
+      </div>
       <svg class="bar-svg" viewBox="0 0 570 74">
         <!-- Radius reference bar -->
         <rect x="10" y="6" width="84" height="14" rx="3" class="radius-bar" />
@@ -122,18 +134,35 @@
         />
         <span class="ig-slider-value">{{ degStr }}</span>
       </div>
-      <button type="button" class="ig-btn" @click="setRad(0)">0</button>
-      <button type="button" class="ig-btn" @click="setRad(1)">1 рад</button>
-      <button type="button" class="ig-btn" @click="setRad(2)">2 рад</button>
-      <button type="button" class="ig-btn" @click="setRad(3)">3 рад</button>
-      <button type="button" class="ig-btn" @click="setRad(Math.PI)">π рад</button>
-      <button type="button" class="ig-btn" @click="setRad(2 * Math.PI)">2π рад</button>
+      <button type="button" class="ig-btn" @click="setRad(0)">
+        0
+      </button>
+      <button type="button" class="ig-btn" @click="setRad(1)">
+        1 рад
+      </button>
+      <button type="button" class="ig-btn" @click="setRad(2)">
+        2 рад
+      </button>
+      <button type="button" class="ig-btn" @click="setRad(3)">
+        3 рад
+      </button>
+      <button type="button" class="ig-btn" @click="setRad(Math.PI)">
+        π рад
+      </button>
+      <button type="button" class="ig-btn" @click="setRad(2 * Math.PI)">
+        2π рад
+      </button>
     </div>
-    <p class="ig-hint">Точку на окружности можно двигать прямо на графике.</p>
+    <TryList :tries="tries" />
+    <p class="ig-hint">
+      Точку на окружности можно двигать прямо на графике.
+    </p>
   </figure>
 </template>
 
 <script setup lang="ts">
+import TryList from '../interactive/TryList.vue'
+import { useTries } from '../interactive/tries'
 import { computed, ref } from 'vue'
 
 defineProps<{ label?: string }>()
@@ -270,6 +299,12 @@ function updateAngle(e: PointerEvent) {
   if (deg < 0) deg += 360
   angleDeg.value = deg
 }
+
+// «Попробуй»: короткие наблюдения, которые стоит сделать руками
+const tries = useTries('radian-demo', [
+  { id: 'two', text: 'Поставь угол в 2 радиана. Сколько это градусов?', check: () => Math.abs(angleDeg.value - 114.59) < 0.6 },
+  { id: 'pi', text: 'Найди угол, при котором радиус укладывается в дугу ровно π раз.', check: () => Math.abs(angleDeg.value - 180) < 1e-9 },
+], computed(() => !!dragging.value))
 </script>
 
 <style scoped>
@@ -284,8 +319,8 @@ function updateAngle(e: PointerEvent) {
 .tk-lbl { fill: var(--vp-c-text-3); font-size: 11px; }
 .bg-circle { fill: none; stroke: var(--vp-c-divider); stroke-width: 1.5; }
 .rad-ref { stroke: var(--vp-c-text-3); stroke-width: 2; stroke-dasharray: 5 4; }
-.rad-vec { stroke: var(--vp-c-brand-1); stroke-width: 3.5; stroke-linecap: round; }
-.ang-arc { fill: none; stroke: var(--vp-c-warning-1); stroke-width: 3.5; stroke-linecap: round; }
+.rad-vec { stroke: var(--vp-c-brand-1); stroke-width: 2.25; stroke-linecap: round; }
+.ang-arc { fill: none; stroke: var(--vp-c-warning-1); stroke-width: 2.25; stroke-linecap: round; }
 .origin { fill: var(--vp-c-text-2); }
 .drag-pt { fill: var(--vp-c-brand-1); stroke: var(--vp-c-bg); stroke-width: 2; cursor: grab; }
 .drag-pt:active { cursor: grabbing; }

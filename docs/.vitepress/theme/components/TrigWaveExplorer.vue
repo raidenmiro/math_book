@@ -1,15 +1,25 @@
 <template>
   <figure class="ig-figure tw">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
 
     <div class="ig-metrics">
       <div class="ig-metric tw-cos-metric">
-        <div class="ig-metric-name">cos θ &mdash; координата x</div>
-        <div class="ig-metric-val">{{ cosDisplay }}</div>
+        <div class="ig-metric-name">
+          cos θ &mdash; координата x
+        </div>
+        <div class="ig-metric-val">
+          {{ cosDisplay }}
+        </div>
       </div>
       <div class="ig-metric tw-sin-metric">
-        <div class="ig-metric-name">sin θ &mdash; координата y</div>
-        <div class="ig-metric-val">{{ sinDisplay }}</div>
+        <div class="ig-metric-name">
+          sin θ &mdash; координата y
+        </div>
+        <div class="ig-metric-val">
+          {{ sinDisplay }}
+        </div>
       </div>
     </div>
 
@@ -45,7 +55,7 @@
         <line class="c-vector" x1="180" y1="180" :x2="pt.x" :y2="pt.y" />
 
         <circle class="c-origin" cx="180" cy="180" r="4" />
-        <circle class="c-point" :cx="pt.x" :cy="pt.y" r="8" />
+        <circle class="c-point" :cx="pt.x" :cy="pt.y" r="6" />
 
         <text class="cos-lbl c-halo" :x="(180 + pt.x) / 2" y="197" text-anchor="middle">cos θ</text>
         <text
@@ -117,13 +127,20 @@
         />
         <span class="ig-slider-value">{{ displayAngle }}°</span>
       </div>
-      <button v-for="p in presets" :key="p" type="button" class="ig-btn" @click="angle = p">{{ p }}°</button>
+      <button v-for="p in presets" :key="p" type="button" class="ig-btn" @click="angle = p">
+        {{ p }}°
+      </button>
     </div>
-    <p class="ig-hint">Точку на окружности можно двигать прямо на графике.</p>
+    <TryList :tries="tries" />
+    <p class="ig-hint">
+      Точку на окружности можно двигать прямо на графике.
+    </p>
   </figure>
 </template>
 
 <script setup lang="ts">
+import TryList from '../interactive/TryList.vue'
+import { useTries } from '../interactive/tries'
 import { computed, ref } from 'vue'
 
 defineProps<{ label?: string }>()
@@ -223,6 +240,13 @@ function wavePath(fn: (t: number) => number): string {
 
 const cosWavePath = computed(() => wavePath(Math.cos))
 const sinWavePath = computed(() => wavePath(Math.sin))
+
+// «Попробуй»: короткие наблюдения, которые стоит сделать руками
+const tries = useTries('trig-wave-explorer', [
+  { id: 'top', text: 'Найди угол, где синус наибольший. Что в этот момент с косинусом?', check: () => angle.value === 90 },
+  { id: 'eq', text: 'Волны пересекаются дважды. Найди второе пересечение — там cos θ = sin θ < 0.', check: () => angle.value === 225 },
+  { id: 'neg', text: 'При каком угле cos θ = −1?', check: () => angle.value === 180 },
+], computed(() => !!dragging.value))
 </script>
 
 <style scoped>
@@ -259,12 +283,12 @@ const sinWavePath = computed(() => wavePath(Math.sin))
 
 /* Circle */
 .c-circle { fill: none; stroke: var(--vp-c-text-3); stroke-width: 2; }
-.angle-arc { fill: none; stroke: var(--vp-c-warning-1); stroke-width: 4; stroke-linecap: round; }
-.cos-proj { stroke: var(--vp-c-green-1); stroke-width: 3; stroke-linecap: round; }
-.sin-proj { stroke: var(--vp-c-indigo-1); stroke-width: 3; stroke-linecap: round; }
-.c-vector { stroke: var(--vp-c-brand-1); stroke-width: 3.5; stroke-linecap: round; }
+.angle-arc { fill: none; stroke: var(--vp-c-warning-1); stroke-width: 2.5; stroke-linecap: round; }
+.cos-proj { stroke: var(--vp-c-green-1); stroke-width: 2; stroke-linecap: round; }
+.sin-proj { stroke: var(--vp-c-indigo-1); stroke-width: 2; stroke-linecap: round; }
+.c-vector { stroke: var(--vp-c-brand-1); stroke-width: 2.25; stroke-linecap: round; }
 .c-origin { fill: var(--vp-c-text-2); }
-.c-point { fill: var(--vp-c-brand-1); stroke: var(--vp-c-bg-soft); stroke-width: 2; cursor: grab; }
+.c-point { fill: var(--vp-c-brand-1); stroke: var(--vp-c-bg); stroke-width: 2; cursor: grab; }
 .c-point:active { cursor: grabbing; }
 
 .cos-lbl { fill: var(--vp-c-green-1); font-size: 12px; font-weight: 600; }
@@ -272,7 +296,7 @@ const sinWavePath = computed(() => wavePath(Math.sin))
 .angle-lbl { fill: var(--vp-c-warning-1); font-size: 12px; font-weight: 600; }
 .c-halo {
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 4px;
   stroke-linejoin: round;
 }
@@ -281,7 +305,7 @@ const sinWavePath = computed(() => wavePath(Math.sin))
 .cos-curve { fill: none; stroke: var(--vp-c-green-1); stroke-width: 2.5; stroke-linejoin: round; }
 .sin-curve { fill: none; stroke: var(--vp-c-indigo-1); stroke-width: 2.5; stroke-linejoin: round; }
 .cursor-line { stroke: var(--vp-c-warning-1); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0.7; }
-.cos-dot { fill: var(--vp-c-green-1); stroke: var(--vp-c-bg-soft); stroke-width: 2; }
-.sin-dot { fill: var(--vp-c-indigo-1); stroke: var(--vp-c-bg-soft); stroke-width: 2; }
+.cos-dot { fill: var(--vp-c-green-1); stroke: var(--vp-c-bg); stroke-width: 2; }
+.sin-dot { fill: var(--vp-c-indigo-1); stroke: var(--vp-c-bg); stroke-width: 2; }
 
 </style>

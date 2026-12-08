@@ -1,6 +1,8 @@
 <template>
   <figure class="ig-figure basis-decomposition">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
 
     <div class="ig-layout">
       <svg
@@ -54,7 +56,7 @@
         <text class="basis-label-y" x="164" :y="toPy(0.5) + 4">e₂</text>
 
         <circle class="origin" cx="180" cy="180" r="4" />
-        <circle class="handle" :cx="tip.x" :cy="tip.y" r="9" />
+        <circle class="handle" :cx="tip.x" :cy="tip.y" r="6.5" />
 
         <text class="axis-label" x="334" y="174">x</text>
         <text class="axis-label" x="188" y="34">y</text>
@@ -83,11 +85,16 @@
         </p>
       </div>
     </div>
-    <p class="ig-hint">Стрелку можно двигать — тяните её прямо на графике.</p>
+    <TryList :tries="tries" />
+    <p class="ig-hint">
+      Стрелку можно двигать — тяните её прямо на графике.
+    </p>
   </figure>
 </template>
 
 <script setup lang="ts">
+import TryList from '../interactive/TryList.vue'
+import { useTries } from '../interactive/tries'
 import { computed, ref } from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -200,6 +207,12 @@ function clamp(v: number, min: number, max: number) {
 function fmt(v: number) {
   return Number(v.toFixed(2)).toString().replace('-', '−')
 }
+
+// «Попробуй»: короткие наблюдения, которые стоит сделать руками
+const tries = useTries('basis-decomposition', [
+  { id: 'recipe', text: 'Собери вектор −2·<i>e</i>₁ + 3·<i>e</i>₂.', check: () => vx.value === -2 && vy.value === 3 },
+  { id: 'one', text: 'Найди вектор, которому нужна порция только одного базисного вектора — <i>e</i>₂.', check: () => vx.value === 0 && vy.value !== 0 },
+], computed(() => !!dragging.value))
 </script>
 
 <style scoped>
@@ -218,7 +231,7 @@ function fmt(v: number) {
   font-size: 14px;
   font-weight: 700;
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 4px;
   stroke-linejoin: round;
 }
@@ -227,7 +240,7 @@ function fmt(v: number) {
 .basis-label-y { fill: var(--vp-c-indigo-1); }
 
 .comp {
-  stroke-width: 3;
+  stroke-width: 2;
   stroke-linecap: round;
   opacity: 0.55;
 }
@@ -242,7 +255,7 @@ function fmt(v: number) {
   font-size: 12px;
   font-weight: 600;
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 4px;
   stroke-linejoin: round;
 }
@@ -252,7 +265,7 @@ function fmt(v: number) {
 
 .vector {
   stroke: var(--vp-c-brand-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 

@@ -1,6 +1,8 @@
 <template>
   <figure class="ig-figure unit-circle">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
 
     <div class="ig-layout">
       <svg
@@ -24,7 +26,7 @@
         <line class="cos-line" x1="180" y1="180" :x2="point.x" y2="180" />
 
         <circle class="origin" cx="180" cy="180" r="4" />
-        <circle :class="['point', { draggable: interactive }]" :cx="point.x" :cy="point.y" r="8" />
+        <circle :class="['point', { draggable: interactive }]" :cx="point.x" :cy="point.y" r="6" />
 
         <text class="axis-label" x="334" y="174">x</text>
         <text class="axis-label" x="188" y="34">y</text>
@@ -79,7 +81,9 @@
         {{ preset }}°
       </button>
     </div>
-    <p v-if="interactive" class="ig-hint">Точку на окружности можно двигать прямо на графике.</p>
+    <p v-if="interactive" class="ig-hint">
+      Точку на окружности можно двигать прямо на графике.
+    </p>
   </figure>
 </template>
 
@@ -271,7 +275,7 @@ const sinHtml = computed(() => toFracHtml(exactSin.value))
 
 .vector {
   stroke: var(--vp-c-brand-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
@@ -321,7 +325,7 @@ const sinHtml = computed(() => toFracHtml(exactSin.value))
 .cos-label,
 .sin-label {
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 5px;
   stroke-linejoin: round;
 }

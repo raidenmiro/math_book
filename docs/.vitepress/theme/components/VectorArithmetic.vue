@@ -1,6 +1,8 @@
 <template>
   <figure class="ig-figure vector-arithmetic">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
 
     <div class="ig-layout">
       <svg
@@ -54,8 +56,8 @@
         </g>
 
         <circle class="origin" cx="180" cy="180" r="4" />
-        <circle class="handle handle-a" :cx="tipA.x" :cy="tipA.y" r="9" />
-        <circle class="handle handle-b" :cx="tipB.x" :cy="tipB.y" r="9" />
+        <circle class="handle handle-a" :cx="tipA.x" :cy="tipA.y" r="6.5" />
+        <circle class="handle handle-b" :cx="tipB.x" :cy="tipB.y" r="6.5" />
 
         <text class="axis-label" x="334" y="174">x</text>
         <text class="axis-label" x="188" y="34">y</text>
@@ -87,14 +89,23 @@
     </div>
 
     <div class="ig-controls">
-      <button type="button" class="ig-btn" :class="{ active: mode === 'add' }" @click="mode = 'add'">a + b</button>
-      <button type="button" class="ig-btn" :class="{ active: mode === 'sub' }" @click="mode = 'sub'">a − b</button>
+      <button type="button" class="ig-btn" :class="{ active: mode === 'add' }" @click="mode = 'add'">
+        a + b
+      </button>
+      <button type="button" class="ig-btn" :class="{ active: mode === 'sub' }" @click="mode = 'sub'">
+        a − b
+      </button>
     </div>
-    <p class="ig-hint">Обе стрелки можно двигать — тяните их прямо на графике.</p>
+    <TryList :tries="tries" />
+    <p class="ig-hint">
+      Обе стрелки можно двигать — тяните их прямо на графике.
+    </p>
   </figure>
 </template>
 
 <script setup lang="ts">
+import TryList from '../interactive/TryList.vue'
+import { useTries } from '../interactive/tries'
 import { computed, reactive, ref } from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -233,12 +244,19 @@ function clamp(v: number, min: number, max: number) {
 function fmt(v: number) {
   return Number(v.toFixed(2)).toString().replace('-', '−')
 }
+
+// «Попробуй»: короткие наблюдения, которые стоит сделать руками
+const tries = useTries('vector-arithmetic', [
+  { id: 'zero', text: 'Сделай <i>a</i> + <i>b</i> = (0, 0), оба вектора ненулевые. Как они расположены?', check: () => mode.value === 'add' && a.x + b.x === 0 && a.y + b.y === 0 && (a.x !== 0 || a.y !== 0) },
+  { id: 'axis', text: 'Подбери <i>a</i> и <i>b</i> так, чтобы сумма легла на ось <i>x</i>.', check: () => mode.value === 'add' && a.y + b.y === 0 && a.x + b.x !== 0 },
+  { id: 'sub', text: 'Переключись на <i>a</i> − <i>b</i>: разность — это стрелка от конца <i>b</i> к концу <i>a</i>.', check: () => mode.value === 'sub' },
+], computed(() => !!draggingVec.value))
 </script>
 
 <style scoped>
 .vec-a {
   stroke: var(--vp-c-brand-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
@@ -248,7 +266,7 @@ function fmt(v: number) {
 
 .vec-b {
   stroke: var(--vp-c-green-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
@@ -272,7 +290,7 @@ function fmt(v: number) {
 
 .result {
   stroke: var(--vp-c-warning-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
@@ -295,7 +313,7 @@ function fmt(v: number) {
   font-weight: 600;
   font-style: italic;
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 5px;
   stroke-linejoin: round;
 }

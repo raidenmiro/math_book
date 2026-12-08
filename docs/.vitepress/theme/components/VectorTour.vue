@@ -1,6 +1,8 @@
 <template>
   <figure class="ig-figure vector-tour">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
 
     <div class="ig-layout">
       <svg
@@ -45,7 +47,7 @@
         <polygon class="vector-head" :points="arrowHead" />
 
         <circle class="origin" cx="180" cy="180" r="4" />
-        <circle class="handle" :cx="tip.x" :cy="tip.y" r="9" />
+        <circle class="handle" :cx="tip.x" :cy="tip.y" r="6.5" />
 
         <text class="axis-label" x="334" y="174">x</text>
         <text class="axis-label" x="188" y="34">y</text>
@@ -70,7 +72,9 @@
           <span class="vt-step-num">Шаг {{ step + 1 }} из {{ steps.length }}</span>
           <strong class="vt-step-title">{{ steps[step].title }}</strong>
         </div>
-        <p class="vt-hint">{{ steps[step].hint }}</p>
+        <p class="vt-hint">
+          {{ steps[step].hint }}
+        </p>
 
         <div class="ig-panel">
           <div class="ig-stat">
@@ -90,12 +94,16 @@
             <strong>√{{ fmt(normSq) }} ≈ {{ fmt(norm) }}</strong>
           </div>
         </div>
-        <p class="ig-hint">Стрелку можно двигать — тяните за любую её часть.</p>
+        <p class="ig-hint">
+          Стрелку можно двигать — тяните за любую её часть.
+        </p>
       </div>
     </div>
 
     <div class="vt-controls">
-      <button type="button" class="ig-btn" :disabled="step === 0" @click="prev">← Назад</button>
+      <button type="button" class="ig-btn" :disabled="step === 0" @click="prev">
+        ← Назад
+      </button>
       <div class="vt-dots">
         <button
           v-for="(s, i) in steps" :key="i"
@@ -105,12 +113,17 @@
           @click="step = i"
         />
       </div>
-      <button type="button" class="ig-btn vt-next" :disabled="step === steps.length - 1" @click="next">Далее →</button>
+      <button type="button" class="ig-btn vt-next" :disabled="step === steps.length - 1" @click="next">
+        Далее →
+      </button>
     </div>
+    <TryList :tries="tries" />
   </figure>
 </template>
 
 <script setup lang="ts">
+import TryList from '../interactive/TryList.vue'
+import { useTries } from '../interactive/tries'
 import { computed, ref } from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -251,6 +264,13 @@ function clamp(v: number, min: number, max: number) {
 function fmt(v: number) {
   return Number(v.toFixed(2)).toString().replace('-', '−')
 }
+
+// «Попробуй»: короткие наблюдения, которые стоит сделать руками
+const tries = useTries('vector-tour', [
+  { id: 'axis', text: 'Положи стрелку на ось <i>x</i>. Какая координата стала нулём?', check: () => vy.value === 0 && vx.value !== 0 },
+  { id: 'back', text: 'Разверни стрелку в обратную сторону: из (3, 2) в (−3, −2). Что стало с числами?', check: () => vx.value === -3 && vy.value === -2 },
+  { id: 'five', text: 'На шаге «длина» найди стрелку длины ровно 5, не лежащую на оси.', check: () => step.value >= 2 && vx.value !== 0 && vy.value !== 0 && Math.abs(Math.hypot(vx.value, vy.value) - 5) < 1e-9 },
+], computed(() => !!dragging.value))
 </script>
 
 <style scoped>
@@ -261,7 +281,7 @@ function fmt(v: number) {
 
 .vector {
   stroke: var(--vp-c-brand-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
@@ -297,7 +317,7 @@ function fmt(v: number) {
   font-size: 13px;
   font-weight: 600;
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 5px;
   stroke-linejoin: round;
 }

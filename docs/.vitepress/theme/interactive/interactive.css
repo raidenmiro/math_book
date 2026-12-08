@@ -56,11 +56,6 @@
 }
 
 /* --- Раскладка «чертёж + формула» ------------------------------------------ */
-.ig-explore {
-  border-top: 1px solid var(--vp-c-divider);
-  border-bottom: 1px solid var(--vp-c-divider);
-  padding: 1rem 0 0.9rem;
-}
 .ig-explore-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);

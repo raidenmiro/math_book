@@ -1,6 +1,8 @@
 <template>
   <figure class="ig-figure norm-explorer">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
 
     <div class="ig-layout">
       <svg
@@ -52,11 +54,9 @@
         />
 
         <circle class="origin" cx="180" cy="180" r="4" />
-        <circle class="handle" :cx="tip.x" :cy="tip.y" r="9" />
+        <circle class="handle" :cx="tip.x" :cy="tip.y" r="6.5" />
 
-        <text v-if="walker" class="walker" :x="walker.x" :y="walker.y - 7" text-anchor="middle">
-          {{ activeMode.emoji }}
-        </text>
+        <circle v-if="walker" class="walker" :class="'walk-' + mode" :cx="walker.x" :cy="walker.y" r="5" />
 
         <text class="axis-label" x="334" y="174">x</text>
         <text class="axis-label" x="188" y="34">y</text>
@@ -91,14 +91,21 @@
           </button>
         </div>
 
-        <p class="ne-hint">{{ activeMode.hint }}</p>
+        <p class="ne-hint">
+          {{ activeMode.hint }}
+        </p>
       </div>
     </div>
-    <p class="ig-hint">Стрелку можно двигать — тяните её прямо на графике.</p>
+    <TryList :tries="tries" />
+    <p class="ig-hint">
+      Стрелку можно двигать — тяните её прямо на графике.
+    </p>
   </figure>
 </template>
 
 <script setup lang="ts">
+import TryList from '../interactive/TryList.vue'
+import { useTries } from '../interactive/tries'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -127,8 +134,8 @@ const ticks = [-4, -3, -2, -1, 1, 2, 3, 4]
 const eps = 1e-9
 
 const modes: { id: Mode; title: string; emoji: string; hint: string }[] = [
-  { id: 'l1', title: 'L1 · таксист', emoji: '🚕', hint: 'Такси едет только по улицам-линиям сетки и платит за каждый квартал: |x| + |y|. «Окружность» таксиста — ромб.' },
-  { id: 'l2', title: 'L2 · птица', emoji: '🕊️', hint: 'Птица летит по прямой — теорема Пифагора: √(x² + y²). «Окружность» птицы — привычный круг.' },
+  { id: 'l1', title: 'L1 · по сетке', emoji: '🚕', hint: 'Такси едет только по улицам-линиям сетки и платит за каждый квартал: |x| + |y|. «Окружность» таксиста — ромб.' },
+  { id: 'l2', title: 'L2 · напрямую', emoji: '🕊️', hint: 'Птица летит по прямой — теорема Пифагора: √(x² + y²). «Окружность» птицы — привычный круг.' },
   { id: 'linf', title: 'L∞ · король', emoji: '♚', hint: 'Король шагает по клеткам, диагональный ход продвигает сразу по обеим осям — короткая координата достаётся «бесплатно». Ходов нужно max(|x|, |y|); его «окружность» — квадрат.' },
 ]
 
@@ -366,6 +373,12 @@ function clamp(v: number, min: number, max: number) {
 function fmt(v: number) {
   return Number(v.toFixed(2)).toString().replace('-', '−')
 }
+
+// «Попробуй»: короткие наблюдения, которые стоит сделать руками
+const tries = useTries('norm-explorer', [
+  { id: 'same', text: 'Найди ненулевой вектор, у которого все три нормы равны.', check: () => (vx.value === 0) !== (vy.value === 0) },
+  { id: 'twice', text: 'Сделай ‖<i>v</i>‖₁ ровно вдвое больше ‖<i>v</i>‖∞. Где лежит конец?', check: () => vx.value !== 0 && Math.abs(vx.value) === Math.abs(vy.value) },
+], computed(() => !!dragging.value))
 </script>
 
 <style scoped>
@@ -382,7 +395,7 @@ function fmt(v: number) {
 
 .walk-path {
   fill: none;
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.9;
@@ -398,25 +411,23 @@ polyline.walk-l2 { stroke: var(--vp-c-brand-1); }
 polyline.walk-linf { stroke: var(--vp-c-warning-1); }
 
 .stop-dot {
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 1.5;
 }
 
 circle.walk-l1 { fill: var(--vp-c-green-1); }
 circle.walk-linf { fill: var(--vp-c-warning-1); }
+circle.walker.walk-l2 { fill: var(--vp-c-brand-1); }
 
 .walker {
-  font-size: 17px;
-  paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
-  stroke-width: 3px;
+  stroke: var(--vp-c-bg);
+  stroke-width: 2;
   pointer-events: none;
-  user-select: none;
 }
 
 .vector {
   stroke: var(--vp-c-brand-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
@@ -433,7 +444,7 @@ circle.walk-linf { fill: var(--vp-c-warning-1); }
   font-size: 13px;
   font-weight: 600;
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 5px;
   stroke-linejoin: round;
 }
@@ -445,11 +456,7 @@ circle.walk-linf { fill: var(--vp-c-warning-1); }
   min-width: 0;
 }
 
-.ig-stat.active {
-  background: var(--vp-c-default-soft);
-  border-radius: 4px;
-  padding-inline: 0.35rem;
-}
+.ig-stat.active span { font-weight: 600; }
 
 .l1-row.active span,
 .l1-row strong { color: var(--vp-c-green-1); }
@@ -466,19 +473,16 @@ circle.walk-linf { fill: var(--vp-c-warning-1); }
 
 /* режимы подсвечиваются своим цветом, а не брендовым */
 .ne-controls .ig-btn.mode-l1.active {
-  background: var(--vp-c-green-soft);
   border-color: var(--vp-c-green-1);
   color: var(--vp-c-green-1);
 }
 
 .ne-controls .ig-btn.mode-l2.active {
-  background: var(--vp-c-brand-soft);
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-brand-1);
 }
 
 .ne-controls .ig-btn.mode-linf.active {
-  background: var(--vp-c-yellow-soft);
   border-color: var(--vp-c-warning-1);
   color: var(--vp-c-warning-1);
 }

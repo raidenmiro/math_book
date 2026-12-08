@@ -1,6 +1,8 @@
 <template>
   <figure class="ig-figure vector-3d">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
 
     <div class="ig-layout">
       <svg class="ig-canvas" viewBox="0 0 360 360" :aria-label="`Трёхмерный вектор (${fmt(vx)}, ${fmt(vy)}, ${fmt(vz)})`">
@@ -78,11 +80,16 @@
         </div>
       </div>
     </div>
-    <p class="ig-hint">Слайдер «поворот» вращает сцену — так видно, что вектор действительно объёмный.</p>
+    <TryList :tries="tries" />
+    <p class="ig-hint">
+      Слайдер «поворот» вращает сцену — так видно, что вектор действительно объёмный.
+    </p>
   </figure>
 </template>
 
 <script setup lang="ts">
+import TryList from '../interactive/TryList.vue'
+import { useTries } from '../interactive/tries'
 import { computed, ref } from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -167,6 +174,13 @@ const arrowHead = computed(() => {
 function fmt(v: number) {
   return Number(v.toFixed(2)).toString().replace('-', '−')
 }
+
+// «Попробуй»: короткие наблюдения, которые стоит сделать руками
+const tries = useTries('vector3-d', [
+  { id: 'floor', text: 'Опусти <i>z</i> до нуля: вектор ложится на пол и совпадает со своей тенью.', check: () => vz.value === 0 && (vx.value > 0 || vy.value > 0) },
+  { id: 'three', text: 'Собери вектор (2, 2, 1). Его длина — ровно 3: √(4 + 4 + 1).', check: () => vx.value === 2 && vy.value === 2 && vz.value === 1 },
+  { id: 'axis', text: 'Оставь только <i>x</i> = 4, остальное обнули: длина равна самой координате.', check: () => vx.value === 4 && vy.value === 0 && vz.value === 0 },
+])
 </script>
 
 <style scoped>
@@ -195,25 +209,25 @@ function fmt(v: number) {
 
 .comp-x {
   stroke: var(--vp-c-green-1);
-  stroke-width: 3;
+  stroke-width: 2;
   stroke-linecap: round;
 }
 
 .comp-y {
   stroke: var(--vp-c-indigo-1);
-  stroke-width: 3;
+  stroke-width: 2;
   stroke-linecap: round;
 }
 
 .comp-z {
   stroke: var(--vp-c-warning-1);
-  stroke-width: 3;
+  stroke-width: 2;
   stroke-linecap: round;
 }
 
 .vector {
   stroke: var(--vp-c-brand-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
@@ -233,7 +247,7 @@ function fmt(v: number) {
   font-size: 12px;
   font-weight: 600;
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 4px;
   stroke-linejoin: round;
 }
