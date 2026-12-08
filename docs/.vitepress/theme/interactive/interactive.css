@@ -1,9 +1,10 @@
 /* ---------------------------------------------------------------------------
- * Движок интерактивов: цвета объектов, стрелки, ручки, цели, «салют»,
- * карточка заданий. Дополняет дизайн-систему .ig-* из graphs.css.
+ * Движок интерактивов: спокойная «чертёжная» подача.
+ * Плоскость без рамок, тонкие линии, живая формула вместо таблицы,
+ * короткий список «Попробуй». Дополняет дизайн-систему .ig-* из graphs.css.
  * ------------------------------------------------------------------------- */
 
-/* --- Семантические цвета: класс задаёт --ig-c ----------------------------- */
+/* --- Цвета объектов: класс задаёт --ig-c ---------------------------------- */
 .ig-c-brand { --ig-c: var(--vp-c-brand-1); }
 .ig-c-green { --ig-c: var(--vp-c-green-1); }
 .ig-c-indigo { --ig-c: var(--vp-c-indigo-1); }
@@ -11,201 +12,139 @@
 .ig-c-red { --ig-c: var(--vp-c-red-1); }
 .ig-c-muted { --ig-c: var(--vp-c-text-3); }
 
+/* --- Плоскость ------------------------------------------------------------- */
+.ig-canvas.ig-plane {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.ig-plane .grid-line { stroke: var(--vp-c-divider); stroke-opacity: 0.55; }
+.ig-plane .axis { stroke: var(--vp-c-text-3); stroke-width: 1; }
+.ig-plane .tick-num { fill: var(--vp-c-text-3); font-size: 9px; }
+.ig-plane .axis-label { fill: var(--vp-c-text-3); font-size: 12px; font-style: italic; }
+.ig-plane .origin { fill: var(--vp-c-text-2); }
+.ig-canvas.is-dragging { cursor: grabbing; }
+
 /* --- Стрелка --------------------------------------------------------------- */
 .ig-arrow line { stroke: var(--ig-c); stroke-linecap: round; }
 .ig-arrow polygon { fill: var(--ig-c); }
-.ig-arrow.is-dashed line { stroke-dasharray: 6 5; }
+.ig-arrow.is-dashed line { stroke-dasharray: 5 4; }
 .ig-arrow.is-faded { opacity: 0.4; }
 .ig-arrow-label {
   fill: var(--ig-c);
-  font-size: 14px;
+  font-family: var(--vp-font-family-base);
+  font-size: 15px;
   font-style: italic;
   font-weight: 600;
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 5px;
   stroke-linejoin: round;
 }
 
-/* --- Ручки ----------------------------------------------------------------- */
-.ig-canvas .ig-handle {
+/* --- Ручки: маленькие, с мягким ореолом при захвате ------------------------ */
+.ig-plane .ig-handle {
   fill: var(--ig-c);
+  stroke: var(--vp-c-bg);
+  stroke-width: 2;
   transition: r 0.12s ease-out;
 }
-.ig-canvas .ig-handle.is-active {
+.ig-plane .ig-handle.is-active {
   stroke: var(--ig-c);
-  stroke-opacity: 0.3;
-  stroke-width: 10;
-}
-.ig-canvas.is-dragging { cursor: grabbing; }
-
-/* --- Цель «попади сюда» ----------------------------------------------------- */
-.ig-target-ring {
-  fill: none;
-  stroke: var(--vp-c-warning-1);
-  stroke-width: 2.5;
-  stroke-dasharray: 5 4;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ig-target-pulse 1.6s ease-in-out infinite;
-}
-.ig-target-core { fill: var(--vp-c-warning-1); }
-.ig-target-label { fill: var(--vp-c-warning-1); font-size: 12px; font-weight: 600; }
-.ig-target.is-hit .ig-target-ring {
-  stroke: var(--vp-c-green-1);
-  stroke-dasharray: none;
-  fill: var(--vp-c-green-soft);
-  animation: none;
-}
-.ig-target.is-hit .ig-target-core { fill: var(--vp-c-green-1); }
-.ig-target.is-hit .ig-target-label { fill: var(--vp-c-green-1); }
-
-@keyframes ig-target-pulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.18); opacity: 0.55; }
+  stroke-opacity: 0.18;
+  stroke-width: 14;
 }
 
-/* --- «Салют» --------------------------------------------------------------- */
-.ig-burst-ring {
-  fill: none;
-  stroke: var(--vp-c-green-1);
-  stroke-width: 3;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ig-burst-ring 0.8s ease-out forwards;
+/* --- Раскладка «чертёж + формула» ------------------------------------------ */
+.ig-explore {
+  border-top: 1px solid var(--vp-c-divider);
+  border-bottom: 1px solid var(--vp-c-divider);
+  padding: 1rem 0 0.9rem;
 }
-.ig-burst-spark {
-  fill: var(--vp-c-green-1);
-  animation: ig-burst-spark 0.8s ease-out forwards;
-}
-@keyframes ig-burst-ring {
-  from { transform: scale(0.6); opacity: 1; }
-  to { transform: scale(3.2); opacity: 0; }
-}
-@keyframes ig-burst-spark {
-  from { transform: translate(0, 0); opacity: 1; }
-  to { transform: translate(var(--dx), var(--dy)); opacity: 0; }
-}
-
-/* --- Значение, которое «щёлкает» при смене (ставь :key на смену знака) ---- */
-.ig-pop { display: inline-block; animation: ig-pop 0.35s ease-out; }
-@keyframes ig-pop {
-  0% { transform: scale(1.35); }
-  100% { transform: scale(1); }
-}
-
-/* --- Карточка заданий ------------------------------------------------------ */
-.ig-mission {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-left: 4px solid var(--vp-c-brand-1);
-  border-radius: 10px;
-  margin-bottom: 0.9rem;
-  padding: 0.7rem 0.95rem 0.6rem;
-  transition: border-color 0.2s, background-color 0.2s;
-}
-.ig-mission--predict { border-left-color: var(--vp-c-indigo-1); }
-.ig-mission--success { border-left-color: var(--vp-c-green-1); background: var(--vp-c-green-soft); }
-.ig-mission--free,
-.ig-mission--finished { border-left-color: var(--vp-c-text-3); }
-
-.ig-mission-head {
-  display: flex;
+.ig-explore-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  gap: 1.25rem;
   align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.3rem 0.75rem;
 }
-.ig-mission-kicker,
-.ig-mission-head .ig-link { white-space: nowrap; }
-.ig-mission-kicker {
-  color: var(--vp-c-text-2);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+@container (max-width: 600px) {
+  .ig-explore-grid { grid-template-columns: 1fr; }
+  .ig-explore-grid .ig-canvas { max-width: 420px; margin: 0 auto; }
 }
-.ig-mission-dots { display: inline-flex; gap: 0.35rem; }
-.ig-mission-dot {
-  width: 0.7rem;
-  height: 0.7rem;
-  padding: 0;
-  border: 2px solid var(--vp-c-divider);
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-}
-.ig-mission-dot.now { border-color: var(--vp-c-brand-1); }
-.ig-mission-dot.done { background: var(--vp-c-green-1); border-color: var(--vp-c-green-1); }
 
-.ig-mission-body { margin-top: 0.4rem; }
-.ig-mission-body p { margin: 0.25rem 0; line-height: 1.5; }
-.ig-mission-task,
-.ig-mission-q { font-size: 1rem; font-weight: 600; color: var(--vp-c-text-1); }
-.ig-mission-tag {
-  color: var(--vp-c-indigo-1);
-  font-weight: 700;
-  margin-right: 0.2rem;
+/* --- Живая формула --------------------------------------------------------- */
+.ig-readout { font-variant-numeric: tabular-nums; }
+.ig-figure .ig-eq {
+  color: var(--vp-c-text-1);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin: 0;
 }
-.ig-mission-sub { color: var(--vp-c-text-2); font-size: 0.85rem; }
-.ig-mission-hint {
-  border-top: 1px dashed var(--vp-c-divider);
+.ig-figure .ig-eq + .ig-eq { margin-top: 0.15rem; }
+.ig-eq i { font-family: 'Times New Roman', serif; font-size: 1.12em; }
+.ig-eq .ig-res { font-weight: 700; }
+.ig-figure .ig-eq-note {
   color: var(--vp-c-text-2);
-  font-size: 0.875rem;
-  padding-top: 0.35rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin: 0.6rem 0 0;
 }
-.ig-mission-options,
-.ig-mission-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem 0.9rem;
-  margin-top: 0.5rem;
-}
-.ig-mission-win { animation: ig-win-in 0.35s ease-out; }
-.ig-mission-yes {
-  color: var(--vp-c-green-1);
-  font-size: 1rem;
-  font-weight: 700;
-}
-.ig-mission-check { margin-right: 0.15rem; }
-.ig-mission-pred {
-  border-radius: 999px;
+.ig-col-brand { color: var(--vp-c-brand-1); }
+.ig-col-green { color: var(--vp-c-green-1); }
+.ig-col-indigo { color: var(--vp-c-indigo-1); }
+.ig-col-warning { color: var(--vp-c-warning-1); }
+.ig-col-muted { color: var(--vp-c-text-3); }
+
+/* --- Шкала знака ----------------------------------------------------------- */
+.ig-scale { display: block; width: 100%; max-width: 280px; margin: 0.7rem 0 0.2rem; }
+.ig-scale-track { stroke: var(--vp-c-divider); stroke-width: 6; stroke-linecap: round; }
+.ig-scale-zero { stroke: var(--vp-c-text-3); stroke-width: 1; }
+.ig-scale-fill, .ig-scale-dot { transition: x 0.15s, width 0.15s, cx 0.15s; }
+.ig-scale-fill.is-pos, .ig-scale-dot.is-pos { fill: var(--vp-c-green-1); }
+.ig-scale-fill.is-neg, .ig-scale-dot.is-neg { fill: var(--vp-c-red-1); }
+.ig-scale-dot.is-zero { fill: var(--vp-c-text-2); }
+.ig-scale-txt { fill: var(--vp-c-text-3); font-size: 10px; }
+
+/* --- «Попробуй» ------------------------------------------------------------ */
+.ig-try { margin-top: 0.9rem; }
+.ig-figure .ig-try-head {
+  color: var(--vp-c-text-3);
   font-size: 0.72rem;
   font-weight: 600;
-  margin-left: 0.4rem;
-  padding: 0.1rem 0.5rem;
-  vertical-align: middle;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.3rem;
+  text-transform: uppercase;
 }
-.ig-mission-pred.ok { background: var(--vp-c-green-1); color: var(--vp-c-white); }
-.ig-mission-pred.miss { background: var(--vp-c-warning-soft); color: var(--vp-c-warning-1); }
-.ig-mission-aha { color: var(--vp-c-text-1); font-size: 0.925rem; }
-.ig-mission-right { display: inline-flex; align-items: center; gap: 0.8rem; }
-
-@keyframes ig-win-in {
-  from { transform: translateY(4px); opacity: 0; }
-  to { transform: none; opacity: 1; }
+.ig-try ol { list-style: none; margin: 0; padding: 0; }
+.ig-try li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  color: var(--vp-c-text-2);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 0.2rem 0;
+  transition: color 0.3s;
 }
-
-/* Текстовая кнопка-ссылка */
-.ig-link {
-  background: none;
-  border: 0;
-  color: var(--vp-c-brand-1);
-  cursor: pointer;
-  font-size: 0.82rem;
-  padding: 0.1rem 0;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
+.ig-try-mark {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1.5px solid var(--vp-c-text-3);
+  border-radius: 50%;
+  transform: translateY(-0.05rem);
+  transition: background-color 0.3s, border-color 0.3s;
 }
-.ig-link:hover { color: var(--vp-c-brand-2); }
-.ig-link:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
+.ig-try li.done { color: var(--vp-c-text-1); }
+.ig-try li.done .ig-try-mark { background: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); }
+.ig-try .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .ig-target-ring,
-  .ig-burst-ring,
-  .ig-burst-spark,
-  .ig-pop,
-  .ig-mission-win { animation: none; }
-  .ig-burst { display: none; }
+  .ig-scale-fill, .ig-scale-dot, .ig-try li, .ig-try-mark { transition: none; }
 }

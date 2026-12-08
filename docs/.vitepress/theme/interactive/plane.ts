@@ -95,3 +95,21 @@ export function wrap(v: number) {
 }
 
 export const fmtVec = (v: Vec) => `(${fmt(v.x)}, ${fmt(v.y)})`
+
+/** Обрезать бесконечную прямую p + t·u квадратом поля [-lim, lim]². */
+export function clipLine(p: Vec, u: Vec, lim = LIMIT + 0.5): [Vec, Vec] | null {
+  let t0 = -Infinity
+  let t1 = Infinity
+  for (const [pc, uc] of [[p.x, u.x], [p.y, u.y]] as const) {
+    if (Math.abs(uc) < 1e-12) {
+      if (pc < -lim || pc > lim) return null
+      continue
+    }
+    const ta = (-lim - pc) / uc
+    const tb = (lim - pc) / uc
+    t0 = Math.max(t0, Math.min(ta, tb))
+    t1 = Math.min(t1, Math.max(ta, tb))
+  }
+  if (t0 > t1) return null
+  return [{ x: p.x + u.x * t0, y: p.y + u.y * t0 }, { x: p.x + u.x * t1, y: p.y + u.y * t1 }]
+}

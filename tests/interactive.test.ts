@@ -1,11 +1,9 @@
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick, reactive, ref } from 'vue'
-import { useMissions, type Mission } from '../docs/.vitepress/theme/interactive/missions'
-import MissionPanel from '../docs/.vitepress/theme/interactive/MissionPanel.vue'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
 import DotProductExplorer from '../docs/.vitepress/theme/components/DotProductExplorer.vue'
 import VectorPlayground from '../docs/.vitepress/theme/components/VectorPlayground.vue'
-import { angleBetween, arrowHead, fmt, snap } from '../docs/.vitepress/theme/interactive/plane'
+import { angleBetween, arrowHead, clipLine, fmt, snap } from '../docs/.vitepress/theme/interactive/plane'
 
 describe('plane geometry', () => {
   it('snaps to the half grid and clamps to the field', () => {
@@ -19,106 +17,37 @@ describe('plane geometry', () => {
     expect(angleBetween({ x: 1, y: 0 }, { x: 0, y: 2 })).toBeCloseTo(90)
     expect(arrowHead({ x: 0, y: 0 }, { x: 0, y: 0 })).toBe('')
   })
-})
-
-async function settle() {
-  await nextTick()
-  vi.advanceTimersByTime(500)
-  await nextTick()
-}
-
-function harness(missions: Mission[], busy = ref(false)) {
-  let api!: ReturnType<typeof useMissions>
-  const Host = defineComponent({
-    setup() {
-      api = useMissions('test', missions, { busy })
-      return () => h(MissionPanel, { m: api })
-    },
-  })
-  const wrapper = mount(Host)
-  return { wrapper, api: () => api }
-}
-
-describe('missions engine', () => {
-  beforeEach(() => {
-    localStorage.clear()
-    vi.useFakeTimers()
-  })
-
-  it('walks predict → play → success, saves progress and finishes', async () => {
-    const s = reactive({ n: 0 })
-    const busy = ref(false)
-    const { wrapper, api } = harness([
-      { id: 'one', task: 'Сделай n = 1', check: () => s.n === 1, aha: 'Ага один' },
-      {
-        id: 'two',
-        task: 'Сделай n = 2',
-        check: () => s.n === 2,
-        aha: 'Ага два',
-        predict: { question: 'Сколько?', options: ['1', '2'], answer: 1 },
-      },
-    ], busy)
-    await settle()
-    expect(wrapper.text()).toContain('Задание 1 из 2')
-    expect(wrapper.text()).toContain('Сделай n = 1')
-
-    // пока тянут — не засчитывается
-    busy.value = true
-    s.n = 1
-    await settle()
-    expect(api().status.value).toBe('play')
-    busy.value = false
-    await settle()
-    expect(api().status.value).toBe('success')
-    expect(wrapper.text()).toContain('Ага один')
-    expect(api().wins.value).toBe(1)
-    expect(JSON.parse(localStorage.getItem('ig-missions:test')!)).toEqual(['one'])
-
-    await wrapper.find('.ig-mission-actions .ig-btn').trigger('click')
-    expect(api().status.value).toBe('predict')
-    expect(wrapper.text()).toContain('Как думаешь?')
-    await wrapper.findAll('.ig-mission-options .ig-btn')[0].trigger('click')
-    s.n = 2
-    await settle()
-    expect(wrapper.text()).toContain('верно: «2»')
-
-    await wrapper.find('.ig-mission-actions .ig-btn').trigger('click')
-    expect(api().status.value).toBe('finished')
-    expect(wrapper.text()).toContain('песочница')
-  })
-
-  it('opens in sandbox mode when all missions were done before', async () => {
-    localStorage.setItem('ig-missions:test', JSON.stringify(['one']))
-    const { api } = harness([{ id: 'one', task: 't', check: () => false, aha: 'a' }])
-    await settle()
-    expect(api().free.value).toBe(true)
+  it('clips a line to the field', () => {
+    expect(clipLine({ x: 0, y: 1 }, { x: 1, y: 0 }, 5)).toEqual([{ x: -5, y: 1 }, { x: 5, y: 1 }])
+    expect(clipLine({ x: 0, y: 9 }, { x: 1, y: 0 }, 5)).toBeNull()
   })
 })
 
-describe('upgraded explorers', () => {
-  beforeEach(() => {
-    localStorage.clear()
-    vi.useFakeTimers()
-  })
+describe('explorers', () => {
+  beforeEach(() => localStorage.clear())
 
-  it('dot product explorer starts with the first mission and locks b', async () => {
+  it('dot product shows the live formula and the try list', () => {
     const w = mount(DotProductExplorer)
-    await settle()
-    expect(w.text()).toContain('a·b стало ровно 0')
-    expect(w.text()).toContain('закреплён')
-    expect(w.findAll('.ig-handle')).toHaveLength(1)
+    expect(w.text()).toContain('= 7')
+    expect(w.findAll('.ig-try li')).toHaveLength(3)
+    expect(w.findAll('.ig-try li.done')).toHaveLength(0)
   })
 
-  it('vector playground shows a target for the first mission', async () => {
-    const w = mount(VectorPlayground)
-    await settle()
-    expect(w.find('.ig-target').exists()).toBe(true)
+  it('marks a try as done when its condition holds and restores it later', async () => {
+    const w = mount(DotProductExplorer, { props: { ax: 1, ay: 3 } })
+    // условие проверяется при изменении сцены
+    w.findComponent({ name: 'PlaneCanvas' }).vm.$emit('move', 'a', { x: 1, y: 3.5 })
+    await nextTick()
+    w.findComponent({ name: 'PlaneCanvas' }).vm.$emit('move', 'a', { x: 1, y: 3 })
+    await nextTick()
+    expect(w.find('.ig-try li.done').text()).toContain('= 0')
+    expect(JSON.parse(localStorage.getItem('ig-try:dot-product')!)).toContain('zero')
+    const again = mount(DotProductExplorer)
+    await nextTick()
+    expect(again.findAll('.ig-try li.done')).toHaveLength(2) // zero + neg (a·b было −0.5)
   })
 
-  it('missions can be turned off', async () => {
-    const w = mount(DotProductExplorer, { props: { missions: false } })
-    await settle()
-    expect(w.find('.ig-mission').exists()).toBe(false)
-    expect(w.findAll('.ig-btn').length).toBeGreaterThan(0)
+  it('try list can be hidden', () => {
+    expect(mount(VectorPlayground, { props: { tries: false } }).find('.ig-try').exists()).toBe(false)
   })
 })

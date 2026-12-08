@@ -1,7 +1,7 @@
 <template>
   <svg
     ref="svgEl"
-    class="ig-canvas"
+    class="ig-canvas ig-plane"
     :class="{ 'ig-canvas--drag': handles.some((h) => !h.locked), 'is-dragging': active !== null }"
     viewBox="0 0 360 360"
     :aria-label="ariaLabel"
@@ -32,25 +32,14 @@
       :class="[`ig-c-${h.color ?? 'brand'}`, { 'is-active': active === h.id }]"
       :cx="toPx(h.at.x)"
       :cy="toPy(h.at.y)"
-      :r="active === h.id ? 11 : 9"
+      :r="active === h.id ? 8 : 6.5"
     />
 
-    <!-- «Салют» при выполнении задания -->
-    <g v-for="b in bursts" :key="b.key" class="ig-burst" :transform="`translate(${b.x} ${b.y})`">
-      <circle class="ig-burst-ring" r="12" />
-      <circle
-        v-for="k in 8"
-        :key="k"
-        class="ig-burst-spark"
-        r="3"
-        :style="{ '--dx': `${Math.cos(k * Math.PI / 4) * 34}px`, '--dy': `${Math.sin(k * Math.PI / 4) * 34}px` }"
-      />
-    </g>
   </svg>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import { TICKS, distToSegment, fmt, fromScreen, snap, toPx, toPy, toScreen, type Vec } from './plane'
 
 export interface Handle {
@@ -67,13 +56,10 @@ const props = withDefaults(defineProps<{
   handles?: Handle[]
   ariaLabel?: string
   step?: number
-  /** Увеличь число — у последней тронутой ручки вспыхнет «салют». */
-  celebrate?: number
 }>(), {
   handles: () => [],
   ariaLabel: 'Координатная плоскость',
   step: 0.5,
-  celebrate: 0,
 })
 
 const emit = defineEmits<{
@@ -83,7 +69,6 @@ const emit = defineEmits<{
 
 const svgEl = ref<SVGSVGElement | null>(null)
 const active = ref<string | null>(null)
-const lastTouched = ref<string | null>(null)
 let grab: Vec = { x: 0, y: 0 }
 
 function screenPoint(e: PointerEvent): Vec | null {
@@ -105,7 +90,6 @@ function onDown(e: PointerEvent) {
     if (d < bestD) { best = h; bestD = d }
   }
   active.value = best.id
-  lastTouched.value = best.id
   // ухватились за саму стрелку — двигаем без прыжка; иначе конец прыгает к пальцу
   const m = fromScreen(p)
   grab = bestD < 24 ? { x: best.at.x - m.x, y: best.at.y - m.y } : { x: 0, y: 0 }
@@ -133,13 +117,4 @@ function moveTo(p: Vec) {
   if (h && (h.at.x !== next.x || h.at.y !== next.y)) emit('move', h.id, next)
 }
 
-const bursts = ref<{ key: number; x: number; y: number }[]>([])
-watch(() => props.celebrate, (n, old) => {
-  if (!n || n === old) return
-  const h = props.handles.find((x) => x.id === lastTouched.value) ?? props.handles[0]
-  const at = h ? toScreen(h.at) : { x: 180, y: 180 }
-  const key = Date.now()
-  bursts.value = [...bursts.value, { key, ...at }]
-  setTimeout(() => { bursts.value = bursts.value.filter((b) => b.key !== key) }, 1000)
-})
 </script>

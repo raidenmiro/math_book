@@ -31,12 +31,12 @@ const props = withDefaults(defineProps<{
 }>(), {
   from: () => ({ x: 0, y: 0 }),
   color: 'brand',
-  width: 4,
+  width: 2.5,
 })
 
 const a = computed(() => toScreen(props.from))
 const b = computed(() => toScreen(props.to))
-const shaft = computed(() => arrowShaft(a.value, b.value))
-const head = computed(() => arrowHead(a.value, b.value))
+const shaft = computed(() => arrowShaft(a.value, b.value, 7))
+const head = computed(() => arrowHead(a.value, b.value, 11, 4.5))
 const lab = computed(() => sideLabel(a.value, b.value))
 </script>
