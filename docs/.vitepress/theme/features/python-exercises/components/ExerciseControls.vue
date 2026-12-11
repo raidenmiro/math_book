@@ -129,11 +129,20 @@ defineEmits<{ run: []; check: []; reset: []; retry: [] }>()
 
 .environment-status {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
   gap: 0.45rem;
   min-width: 0;
   color: var(--vp-c-text-2);
   font-size: 0.8rem;
+}
+
+/* длинное сообщение об ошибке (с URL) переносится, а не выталкивает кнопку за экран */
+.environment-status > span:not(.status-dot) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1 1 12rem;
 }
 
 .status-dot {

@@ -3,16 +3,19 @@
     v-if="entry"
     class="mtip"
     :class="{ pinned }"
+    :style="{ '--mtip-shift': `${shift}px` }"
     tabindex="0"
     role="button"
     :aria-label="`${entry.name}: ${entry.description}`"
-    @click="pinned = !pinned"
+    @click="pinned = !pinned; place()"
+    @mouseenter="place"
+    @focus="place"
     @mouseleave="pinned = false"
     @blur="pinned = false"
     @keydown.escape="pinned = false"
   >
     <slot />
-    <span class="mtip-pop" role="tooltip" @click.stop>
+    <span ref="pop" class="mtip-pop" role="tooltip" @click.stop>
       <span class="mtip-head">
         <span class="mtip-symbol">{{ entry.symbol }}</span>
         <span class="mtip-name">{{ entry.name }}</span>
@@ -26,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { findNotation } from '../notation'
 
@@ -36,6 +39,21 @@ const props = defineProps<{
 }>()
 
 const pinned = ref(false)
+const pop = ref<HTMLElement | null>(null)
+/** Сдвиг подсказки по горизонтали, чтобы она не вылезала за край экрана. */
+const shift = ref(0)
+const EDGE = 8
+
+async function place() {
+  shift.value = 0
+  await nextTick()
+  const el = pop.value
+  if (!el) return
+  const r = el.getBoundingClientRect()
+  const vw = document.documentElement.clientWidth
+  if (r.left < EDGE) shift.value = EDGE - r.left
+  else if (r.right > vw - EDGE) shift.value = vw - EDGE - r.right
+}
 const entry = computed(() => findNotation(props.t))
 const link = computed(() => withBase(`/reference/notation#not-${props.t}`))
 </script>
@@ -60,7 +78,7 @@ const link = computed(() => withBase(`/reference/notation#not-${props.t}`))
   bottom: calc(100% + 10px);
   box-shadow: var(--vp-shadow-3);
   cursor: auto;
-  display: flex;
+  display: none;
   flex-direction: column;
   font-size: 0.8rem;
   font-style: normal;
@@ -73,8 +91,7 @@ const link = computed(() => withBase(`/reference/notation#not-${props.t}`))
   pointer-events: none;
   position: absolute;
   text-align: left;
-  transform: translate(-50%, 4px);
-  transition: opacity 0.15s, transform 0.15s;
+  transform: translate(calc(-50% + var(--mtip-shift, 0px)), 0);
   visibility: hidden;
   width: max-content;
   max-width: min(300px, 78vw);
@@ -85,7 +102,7 @@ const link = computed(() => withBase(`/reference/notation#not-${props.t}`))
   border: 7px solid transparent;
   border-top-color: var(--vp-c-bg);
   content: '';
-  left: 50%;
+  left: calc(50% - var(--mtip-shift, 0px));
   position: absolute;
   top: 100%;
   transform: translateX(-50%);
@@ -94,9 +111,9 @@ const link = computed(() => withBase(`/reference/notation#not-${props.t}`))
 .mtip:hover .mtip-pop,
 .mtip:focus .mtip-pop,
 .mtip.pinned .mtip-pop {
+  display: flex;
   opacity: 1;
   pointer-events: auto;
-  transform: translate(-50%, 0);
   visibility: visible;
 }
 

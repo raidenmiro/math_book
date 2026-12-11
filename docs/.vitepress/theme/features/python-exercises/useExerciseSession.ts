@@ -88,7 +88,7 @@ export function useExerciseSession(exercise: PythonExercise, dependencies: Exerc
       environmentDetail.value = ENVIRONMENT_DETAIL.ready
     } catch (error) {
       environmentStatus.value = 'error'
-      environmentDetail.value = friendlyMessage(error)
+      environmentDetail.value = bootErrorMessage(error)
     }
   }
 
@@ -202,6 +202,15 @@ export function useExerciseSession(exercise: PythonExercise, dependencies: Exerc
     reset,
     retryInitialization,
   }
+}
+
+/** Python не загрузился: чаще всего нет сети или заблокирован CDN с Pyodide. */
+function bootErrorMessage(error: unknown): string {
+  const detail = friendlyMessage(error)
+  if (/fetch|network|import|load/i.test(detail)) {
+    return 'Не удалось загрузить Python. Проверь интернет и нажми «Повторить».'
+  }
+  return `Не удалось запустить Python: ${detail}`
 }
 
 function friendlyMessage(error: unknown): string {

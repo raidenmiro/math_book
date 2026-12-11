@@ -21,11 +21,40 @@
 /* Выключные (display) формулы: крупнее + вертикальные отступы */
 .katex-display {
   font-size: 1.15em;
-  margin: 1.75rem 0;
-  padding: 0.25rem 0;
+  margin: 1.5rem 0;
+  /* запас сверху и снизу: KaTeX считает высоту кириллицы по латинице,
+     и без него overflow обрезал бы, например, краткую над «й» */
+  padding: 0.5rem 0;
 
   /* длинные формулы скроллятся, а не ломают страницу на мобильных */
   overflow-x: auto;
   overflow-y: hidden;
   max-width: 100%;
+}
+
+/* Широкие формулы и таблицы прокручиваются вбок. Тени по краям показывают,
+   что за краем есть продолжение (иначе на телефоне кажется, что всё влезло). */
+.katex-display,
+.vp-doc table {
+  background:
+    linear-gradient(to right, var(--vp-c-bg) 30%, transparent) left center / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--vp-c-bg) 30%, transparent) right center / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.18), transparent) left center / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.18), transparent) right center / 0.75rem 100% no-repeat scroll;
+}
+
+.dark .katex-display,
+.dark .vp-doc table {
+  background:
+    linear-gradient(to right, var(--vp-c-bg) 30%, transparent) left center / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--vp-c-bg) 30%, transparent) right center / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.16), transparent) left center / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.16), transparent) right center / 0.75rem 100% no-repeat scroll;
+}
+
+/* Разделитель --- перед заголовком: у h2 в теме уже есть своя линия сверху,
+   вместе получались две параллельные черты. Оставляем одну. */
+.vp-doc hr + h2 {
+  border-top: 0;
+  margin-top: 0;
 }

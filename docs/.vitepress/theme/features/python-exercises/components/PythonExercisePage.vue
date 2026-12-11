@@ -430,6 +430,7 @@ h1 {
 .constraints ul {
   margin: 0;
   padding-left: 18px;
+  list-style: disc;
   font-size: 14.5px;
   line-height: 1.7;
 }
@@ -638,6 +639,8 @@ h1 {
   }
 
   .editor-area :deep(.python-editor) {
+    /* без flex: none десктопное flex: 1 схлопывало редактор до 5px */
+    flex: none;
     height: clamp(320px, 48vh, 520px);
   }
 

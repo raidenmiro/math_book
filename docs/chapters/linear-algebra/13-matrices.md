@@ -106,7 +106,7 @@ $$
 a_{21} & \mathbf{a_{22}} & a_{23}\\
 a_{31} & a_{32} & \mathbf{a_{33}}
 \end{pmatrix}
-\qquad\qquad
+\quad
 \begin{pmatrix}
 a_{11} & a_{12} & \mathbf{a_{13}}\\
 a_{21} & \mathbf{a_{22}} & a_{23}\\
@@ -127,7 +127,7 @@ $$
 ```python
 A == B                # матрица True/False — поэлементное сравнение
 np.array_equal(A, B)  # один ответ: совпадают ли размер и все элементы
-np.allclose(A, B)     # то же, но с допуском — для float с ошибками округления
+np.allclose(A, B)     # то же, но с допуском — для float с округлением
 ```
 
 Есть у матриц и родство послабее равенства — **эквивалентность**. Оно понадобится позже, в уроке о методе Гаусса, поэтому разобрано в конце урока, в разделе [«Пригодится позже»](#пригодится-позже-эквивалентные-матрицы).
@@ -161,7 +161,9 @@ A\mathbf{x}=
 \vdots\\
 \text{строка}_m\cdot\mathbf{x}
 \end{pmatrix},
-\qquad
+$$
+
+$$
 (A\mathbf{x})_i=\sum_{j=1}^{n}a_{ij}\,x_j.
 $$
 
@@ -209,9 +211,11 @@ $$
 **По столбцам** — комбинация признаков с весами-коэффициентами:
 
 $$
-X\mathbf{w}=0.1\begin{pmatrix}40\\60\\90\end{pmatrix}+1\begin{pmatrix}1\\2\\3\end{pmatrix}
-=\begin{pmatrix}4\\6\\9\end{pmatrix}+\begin{pmatrix}1\\2\\3\end{pmatrix}
+\begin{aligned}
+X\mathbf{w}&=0.1\begin{pmatrix}40\\60\\90\end{pmatrix}+1\begin{pmatrix}1\\2\\3\end{pmatrix}\\
+&=\begin{pmatrix}4\\6\\9\end{pmatrix}+\begin{pmatrix}1\\2\\3\end{pmatrix}
 =\begin{pmatrix}5\\8\\12\end{pmatrix}.
+\end{aligned}
 $$
 
 Ответы совпали: 5, 8 и 12 млн. Первый способ говорит «каждой квартире — своё скалярное произведение», второй — «итоговый прогноз собран из вклада площади и вклада комнат». Это одна и та же арифметика, сгруппированная в разном порядке.
@@ -292,7 +296,9 @@ A\mathbf{e}_1=
 \begin{pmatrix}a_{11} & a_{12}\\ a_{21} & a_{22}\end{pmatrix}
 \begin{pmatrix}1\\0\end{pmatrix}
 =\begin{pmatrix}a_{11}\\a_{21}\end{pmatrix}=\mathbf{a}_1,
-\qquad
+$$
+
+$$
 A\mathbf{e}_2=\begin{pmatrix}a_{12}\\a_{22}\end{pmatrix}=\mathbf{a}_2.
 $$
 
