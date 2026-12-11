@@ -1,7 +1,9 @@
 <template>
-  <div class="quiz" v-if="questions.length">
+  <div v-if="questions.length" class="quiz">
     <div class="quiz-header">
-      <h4 class="quiz-title">Проверь себя</h4>
+      <h4 class="quiz-title">
+        Проверь себя
+      </h4>
       <span class="quiz-progress-label">{{ answeredCount }} / {{ questions.length }}</span>
     </div>
     <div class="quiz-progress-track" role="progressbar" :aria-valuenow="answeredCount" :aria-valuemin="0" :aria-valuemax="questions.length">
@@ -27,8 +29,8 @@
           <span class="option-badge" aria-hidden="true">{{ letters[oi] }}</span>
           <span class="option-text">{{ opt }}</span>
           <span class="option-mark" aria-hidden="true">
-            <svg v-if="markFor(qi, oi) === 'correct'" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>
-            <svg v-else-if="markFor(qi, oi) === 'wrong'" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.75.75 0 1 1 1.06 1.06L9.06 8l3.22 3.22a.75.75 0 1 1-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 0 1-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg>
+            <svg v-if="markFor(qi, oi) === 'correct'" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" /></svg>
+            <svg v-else-if="markFor(qi, oi) === 'wrong'" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.75.75 0 1 1 1.06 1.06L9.06 8l3.22 3.22a.75.75 0 1 1-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 0 1-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z" /></svg>
           </span>
         </button>
       </div>
@@ -43,7 +45,9 @@
           <p class="feedback-title">
             {{ isCorrect(qi) ? 'Верно!' : `Не совсем — правильный ответ: ${letters[q.correct]}` }}
           </p>
-          <p v-if="q.explanation" class="feedback-text">{{ q.explanation }}</p>
+          <p v-if="q.explanation" class="feedback-text">
+            {{ q.explanation }}
+          </p>
         </div>
       </Transition>
     </div>
@@ -54,7 +58,9 @@
           {{ score }} из {{ questions.length }}
           <span class="result-message">{{ resultMessage }}</span>
         </p>
-        <button type="button" class="quiz-retry" @click="reset">Пройти ещё раз</button>
+        <button type="button" class="quiz-retry" @click="reset">
+          Пройти ещё раз
+        </button>
       </div>
     </Transition>
   </div>

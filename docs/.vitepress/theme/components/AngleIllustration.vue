@@ -1,6 +1,8 @@
 <template>
   <figure class="ig-figure angle-illus">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
     <svg class="ig-canvas angle-svg" :viewBox="`0 0 ${W} ${H}`" :aria-label="`Угол ${angle}°`">
 
       <!-- Ray 1: horizontal, from B toward A -->

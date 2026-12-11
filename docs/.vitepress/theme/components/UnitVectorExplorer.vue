@@ -1,6 +1,8 @@
 <template>
   <figure class="ig-figure unit-vector-explorer">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
 
     <div class="ig-layout">
       <svg
@@ -44,7 +46,7 @@
         </template>
 
         <circle class="origin" cx="180" cy="180" r="4" />
-        <circle class="handle" :cx="tip.x" :cy="tip.y" r="9" />
+        <circle class="handle" :cx="tip.x" :cy="tip.y" r="6.5" />
 
         <text class="axis-label" x="334" y="174">x</text>
         <text class="axis-label" x="188" y="34">y</text>
@@ -77,11 +79,16 @@
         </div>
       </div>
     </div>
-    <p class="ig-hint">Стрелку можно двигать — тяните её прямо на графике.</p>
+    <TryList :tries="tries" />
+    <p class="ig-hint">
+      Стрелку можно двигать — тяните её прямо на графике.
+    </p>
   </figure>
 </template>
 
 <script setup lang="ts">
+import TryList from '../interactive/TryList.vue'
+import { useTries } from '../interactive/tries'
 import { computed, ref } from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -203,6 +210,13 @@ function clamp(v: number, min: number, max: number) {
 function fmt(v: number) {
   return Number(v.toFixed(2)).toString().replace('-', '−')
 }
+
+// «Попробуй»: короткие наблюдения, которые стоит сделать руками
+const tries = useTries('unit-vector-explorer', [
+  { id: 'up', text: 'Поставь <i>v</i> = (0, 3). Чему равен <i>v̂</i>?', check: () => vx.value === 0 && vy.value === 3 },
+  { id: 'dir', text: 'Найди <i>v</i>, для которого <i>v̂</i> = (0.6, 0.8). Сколько таких <i>v</i>?', check: () => vx.value > 0 && Math.abs(vx.value * 0.8 - vy.value * 0.6) < 1e-9 },
+  { id: 'short', text: 'Сожми <i>v</i> до длины меньше 1: теперь <i>v̂</i> длиннее самого <i>v</i>.', check: () => Math.hypot(vx.value, vy.value) > 0 && Math.hypot(vx.value, vy.value) < 1 },
+], computed(() => !!dragging.value))
 </script>
 
 <style scoped>
@@ -216,7 +230,7 @@ function fmt(v: number) {
 
 .vector {
   stroke: var(--vp-c-brand-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
   opacity: 0.55;
 }
@@ -245,7 +259,7 @@ function fmt(v: number) {
   font-size: 13px;
   font-weight: 600;
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 5px;
   stroke-linejoin: round;
 }

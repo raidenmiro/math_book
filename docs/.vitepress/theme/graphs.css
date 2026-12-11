@@ -13,12 +13,16 @@
 .ig-figure {
   container-type: inline-size;
   margin: 1.75rem 0;
+  /* Спокойная подача: фигура отделена от текста тонкими линиями,
+   * без карточек и заливок */
+  border-top: 1px solid var(--vp-c-divider);
+  border-bottom: 1px solid var(--vp-c-divider);
+  padding: 0.9rem 0 0.8rem;
 }
 
 .ig-caption {
-  color: var(--vp-c-text-2);
-  font-size: 0.875rem;
-  font-style: italic;
+  color: var(--vp-c-text-3);
+  font-size: 0.82rem;
   line-height: 1.45;
   margin-bottom: 0.6rem;
 }
@@ -58,9 +62,8 @@
 .ig-canvas {
   display: block;
   width: 100%;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 10px;
+  background: transparent;
+  border: 0;
   touch-action: none;
   user-select: none;
 }
@@ -71,10 +74,10 @@
 
 /* Общие элементы SVG-сцены: сетка, оси, ручки. Компонент может
  * переопределить их своим scoped-стилем — он подключается позже. */
-.ig-canvas .grid-line { stroke: var(--vp-c-divider); stroke-width: 1; }
-.ig-canvas .axis { stroke: var(--vp-c-text-3); stroke-width: 1.5; }
-.ig-canvas .axis-label { fill: var(--vp-c-text-2); font-size: 13px; }
-.ig-canvas .tick-num { fill: var(--vp-c-text-3); font-size: 10px; }
+.ig-canvas .grid-line { stroke: var(--vp-c-divider); stroke-opacity: 0.55; stroke-width: 1; }
+.ig-canvas .axis { stroke: var(--vp-c-text-3); stroke-width: 1; }
+.ig-canvas .axis-label { fill: var(--vp-c-text-3); font-size: 12px; font-style: italic; }
+.ig-canvas .tick-num { fill: var(--vp-c-text-3); font-size: 9px; }
 .ig-canvas .origin { fill: var(--vp-c-text-2); }
 
 .ig-canvas .handle {
@@ -88,7 +91,7 @@
 /* Подпись с «ореолом» под цвет полотна — читается поверх линий */
 .ig-halo {
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 5px;
   stroke-linejoin: round;
 }
@@ -97,10 +100,7 @@
 
 .ig-panel {
   min-width: 0;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 10px;
-  padding: 0.4rem 0.9rem;
+  padding: 0.1rem 0;
   font-size: 0.875rem;
 }
 
@@ -116,6 +116,7 @@
   column-gap: 0.75rem;
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--vp-c-divider);
+  border-bottom-color: color-mix(in srgb, var(--vp-c-divider) 60%, transparent);
 }
 
 .ig-stat:last-child { border-bottom: 0; }
@@ -142,7 +143,7 @@
 .ig-panel--frac .ig-stat { min-height: 3.25rem; }
 
 /* Пояснение внутри панели */
-.ig-note {
+.ig-figure .ig-note {
   border-top: 1px dashed var(--vp-c-divider);
   color: var(--vp-c-text-2);
   font-size: 0.8rem;
@@ -153,19 +154,18 @@
 
 /* Плашка-вывод (знак скалярного произведения и т.п.) */
 .ig-verdict {
-  border-radius: 8px;
-  font-size: 0.8rem;
-  font-weight: 500;
+  border-left: 2px solid currentColor;
+  font-size: 0.82rem;
   line-height: 1.4;
   margin: 0.55rem 0 0.5rem;
   /* место под две строки: смена вывода не меняет высоту панели */
-  min-height: calc(2 * 1.4em + 1rem);
-  padding: 0.5rem 0.6rem;
+  min-height: calc(2 * 1.4em + 0.5rem);
+  padding: 0.25rem 0 0.25rem 0.65rem;
 }
 
-.ig-verdict--pos { background: var(--vp-c-green-soft); color: var(--vp-c-green-1); }
-.ig-verdict--neg { background: var(--vp-c-red-soft); color: var(--vp-c-red-1); }
-.ig-verdict--zero { background: var(--vp-c-gray-soft); color: var(--vp-c-text-2); }
+.ig-verdict--pos { color: var(--vp-c-green-1); }
+.ig-verdict--neg { color: var(--vp-c-red-1); }
+.ig-verdict--zero { color: var(--vp-c-text-2); }
 
 /* Дроби в значениях (√3/2 и т.п., генерируются через v-html) */
 .ig-panel .frac {
@@ -199,10 +199,8 @@
 }
 
 .ig-metric {
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
+  border-left: 1px solid var(--vp-c-divider);
+  padding: 0.2rem 0.9rem;
 }
 
 .ig-metric-name {
@@ -230,14 +228,14 @@
 }
 
 .ig-btn {
-  min-height: 2rem;
-  padding: 0.3rem 0.7rem;
-  background: var(--vp-c-bg-soft);
+  min-height: 1.9rem;
+  padding: 0.2rem 0.65rem;
+  background: transparent;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  color: var(--vp-c-text-1);
+  border-radius: 6px;
+  color: var(--vp-c-text-2);
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   line-height: 1.2;
   transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 }
@@ -253,10 +251,8 @@
 }
 
 .ig-btn.active {
-  background: var(--vp-c-brand-soft);
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-brand-1);
-  font-weight: 600;
 }
 
 .ig-btn:disabled {
@@ -321,7 +317,7 @@
 .ig-toggle input { accent-color: var(--vp-c-brand-1); }
 
 /* Подсказка про интерактивность */
-.ig-hint {
+.ig-figure .ig-hint {
   color: var(--vp-c-text-3);
   font-size: 0.78rem;
   line-height: 1.4;

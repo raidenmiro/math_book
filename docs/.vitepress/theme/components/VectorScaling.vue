@@ -1,6 +1,8 @@
 <template>
   <figure class="ig-figure vector-scaling">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
 
     <div class="ig-layout">
       <svg
@@ -41,7 +43,7 @@
         <polygon class="base-head" :points="headBase" />
 
         <circle class="origin" cx="180" cy="180" r="4" />
-        <circle class="handle" :cx="tipBase.x" :cy="tipBase.y" r="9" />
+        <circle class="handle" :cx="tipBase.x" :cy="tipBase.y" r="6.5" />
 
         <text class="axis-label" x="334" y="174">x</text>
         <text class="axis-label" x="188" y="34">y</text>
@@ -92,11 +94,16 @@
         c = {{ fmt(p) }}
       </button>
     </div>
-    <p class="ig-hint">Вектор v тоже можно двигать — тяните его прямо на графике.</p>
+    <TryList :tries="tries" />
+    <p class="ig-hint">
+      Вектор v тоже можно двигать — тяните его прямо на графике.
+    </p>
   </figure>
 </template>
 
 <script setup lang="ts">
+import TryList from '../interactive/TryList.vue'
+import { useTries } from '../interactive/tries'
 import { computed, ref } from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -236,6 +243,13 @@ function clamp(v: number, min: number, max: number) {
 function fmt(v: number) {
   return Number(v.toFixed(2)).toString().replace('-', '−')
 }
+
+// «Попробуй»: короткие наблюдения, которые стоит сделать руками
+const tries = useTries('vector-scaling', [
+  { id: 'neg', text: 'Поставь <i>c</i> = −1: вектор развернулся, а длина осталась прежней.', check: () => Math.abs(c.value + 1) < 1e-9 },
+  { id: 'zero', text: 'Поставь <i>c</i> = 0. Что осталось от вектора?', check: () => Math.abs(c.value) < 1e-9 },
+  { id: 'hit', text: 'При <i>v</i> = (2, 1) подбери <i>c</i>, чтобы получить (−3, −1.5).', check: () => vx.value === 2 && vy.value === 1 && Math.abs(c.value + 1.5) < 1e-9 },
+], computed(() => !!dragging.value))
 </script>
 
 <style scoped>
@@ -247,7 +261,7 @@ function fmt(v: number) {
 
 .base {
   stroke: var(--vp-c-brand-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
@@ -257,7 +271,7 @@ function fmt(v: number) {
 
 .scaled {
   stroke: var(--vp-c-warning-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
@@ -275,7 +289,7 @@ function fmt(v: number) {
   font-weight: 600;
   font-style: italic;
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 5px;
   stroke-linejoin: round;
 }

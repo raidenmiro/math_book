@@ -1,6 +1,8 @@
 <template>
   <figure class="ig-figure matrix-transformer">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
 
     <div class="ig-layout">
       <svg
@@ -67,9 +69,9 @@
         <polygon class="mt-col2-head" :points="head2" />
 
         <circle class="origin" cx="180" cy="180" r="4" />
-        <circle class="handle mt-handle-1" :cx="tip1.x" :cy="tip1.y" r="9" />
-        <circle class="handle mt-handle-2" :cx="tip2.x" :cy="tip2.y" r="9" />
-        <circle v-if="showVector" class="handle mt-handle-x" :cx="tipX.x" :cy="tipX.y" r="8" />
+        <circle class="handle mt-handle-1" :cx="tip1.x" :cy="tip1.y" r="6.5" />
+        <circle class="handle mt-handle-2" :cx="tip2.x" :cy="tip2.y" r="6.5" />
+        <circle v-if="showVector" class="handle mt-handle-x" :cx="tipX.x" :cy="tipX.y" r="6" />
 
         <text class="axis-label" x="334" y="174">x</text>
         <text class="axis-label" x="188" y="34">y</text>
@@ -105,7 +107,9 @@
           <span>Ax</span>
           <strong>({{ fmt(ax.x) }}, {{ fmt(ax.y) }})</strong>
         </div>
-        <div class="ig-verdict" :class="verdict.cls">{{ verdict.text }}</div>
+        <div class="ig-verdict" :class="verdict.cls">
+          {{ verdict.text }}
+        </div>
         <p class="ig-note">
           Столбцы матрицы — новые места базисных векторов, а Ax собирается из них:
           Ax&nbsp;=&nbsp;x₁·a₁&nbsp;+&nbsp;x₂·a₂.
@@ -117,7 +121,9 @@
       <button
         v-for="p in presets" :key="p.label" type="button" class="ig-btn"
         :class="{ active: isActive(p) }" @click="applyPreset(p)"
-      >{{ p.label }}</button>
+      >
+        {{ p.label }}
+      </button>
       <label class="ig-toggle">
         <input v-model="showGrid" type="checkbox" />
         сетка после преобразования
@@ -127,11 +133,16 @@
         вектор x и его образ Ax
       </label>
     </div>
-    <p class="ig-hint">Зелёная и фиолетовая стрелки — столбцы матрицы, их можно тянуть; вектор x тоже двигается.</p>
+    <TryList :tries="tries" />
+    <p class="ig-hint">
+      Зелёная и фиолетовая стрелки — столбцы матрицы, их можно тянуть; вектор x тоже двигается.
+    </p>
   </figure>
 </template>
 
 <script setup lang="ts">
+import TryList from '../interactive/TryList.vue'
+import { useTries } from '../interactive/tries'
 import { computed, reactive, ref } from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -370,6 +381,13 @@ function clamp(v: number, min: number, max: number) {
 function fmt(v: number) {
   return Number(v.toFixed(2)).toString().replace('-', '−')
 }
+
+// «Попробуй»: короткие наблюдения, которые стоит сделать руками
+const tries = useTries('matrix-transformer', [
+  { id: 'rot', text: 'Поверни плоскость на 90° против часовой: <i>a</i>₁ должен смотреть вверх, <i>a</i>₂ — влево.', check: () => M.m11 === 0 && M.m21 === 1 && M.m12 === -1 && M.m22 === 0 },
+  { id: 'flat', text: 'Сплющи плоскость в прямую: поставь <i>a</i>₂ на одну прямую с <i>a</i>₁.', check: () => det.value === 0 && (M.m11 !== 0 || M.m21 !== 0) && (M.m12 !== 0 || M.m22 !== 0) },
+  { id: 'mirror', text: 'Отрази плоскость относительно оси <i>y</i>.', check: () => M.m11 === -1 && M.m21 === 0 && M.m12 === 0 && M.m22 === 1 },
+], computed(() => !!draggingTarget.value))
 </script>
 
 <style scoped>
@@ -406,7 +424,7 @@ function fmt(v: number) {
 
 .mt-col1 {
   stroke: var(--vp-c-green-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
@@ -417,7 +435,7 @@ function fmt(v: number) {
 
 .mt-col2 {
   stroke: var(--vp-c-indigo-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
@@ -440,7 +458,7 @@ function fmt(v: number) {
 
 .mt-ax {
   stroke: var(--vp-c-warning-1);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
@@ -455,7 +473,7 @@ function fmt(v: number) {
   font-size: 14px;
   font-weight: 600;
   paint-order: stroke fill;
-  stroke: var(--vp-c-bg-soft);
+  stroke: var(--vp-c-bg);
   stroke-width: 5px;
   stroke-linejoin: round;
 }

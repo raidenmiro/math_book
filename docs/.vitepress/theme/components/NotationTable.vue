@@ -1,23 +1,33 @@
 <template>
   <div class="notation">
     <section v-for="group in notationGroups" :key="group.title" class="notation-group">
-      <h2 class="notation-title">{{ group.title }}</h2>
+      <h2 class="notation-title">
+        {{ group.title }}
+      </h2>
       <table class="notation-table">
         <thead>
           <tr>
-            <th class="col-sym">Символ</th>
+            <th class="col-sym">
+              Символ
+            </th>
             <th>Смысл</th>
-            <th class="col-ex">Пример</th>
+            <th class="col-ex">
+              Пример
+            </th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="entry in group.items" :id="'not-' + entry.id" :key="entry.id">
-            <td class="sym">{{ entry.symbol }}</td>
+            <td class="sym">
+              {{ entry.symbol }}
+            </td>
             <td>
               <strong>{{ entry.name }}.</strong>
               {{ entry.description }}
             </td>
-            <td class="ex">{{ entry.example }}</td>
+            <td class="ex">
+              {{ entry.example }}
+            </td>
           </tr>
         </tbody>
       </table>

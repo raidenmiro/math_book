@@ -1,6 +1,8 @@
 <template>
   <figure class="ig-figure fp-wrap">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
     <div class="fp-box">
       <div ref="container" class="fp-container" />
     </div>

@@ -5,7 +5,9 @@
       <span v-if="difficulty" class="task-difficulty">{{ difficulty }}</span>
     </header>
 
-    <h3 class="task-title">{{ title }}</h3>
+    <h3 class="task-title">
+      {{ title }}
+    </h3>
 
     <div class="task-problem">
       <slot />
@@ -56,7 +58,9 @@
       <div v-if="solutionOpen" class="task-solution">
         <div class="solution-heading">
           <span>Разбор решения</span>
-          <button v-if="isCorrect" class="text-button" type="button" @click="reset">Решить ещё раз</button>
+          <button v-if="isCorrect" class="text-button" type="button" @click="reset">
+            Решить ещё раз
+          </button>
         </div>
         <slot name="solution" />
       </div>

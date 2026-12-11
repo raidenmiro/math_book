@@ -1,10 +1,14 @@
 <template>
   <figure class="ig-figure transpose-demo">
-    <figcaption v-if="label" class="ig-caption">{{ label }}</figcaption>
+    <figcaption v-if="label" class="ig-caption">
+      {{ label }}
+    </figcaption>
 
     <div class="td-stage">
       <div class="td-block">
-        <div class="td-name"><em>A</em></div>
+        <div class="td-name">
+          <em>A</em>
+        </div>
         <div class="td-matrix td-matrix--a" aria-label="Матрица A размера m на n, строки выделены цветом">
           <span
             v-for="(cell, k) in cellsA" :key="'a' + k"
@@ -15,7 +19,9 @@
       </div>
 
       <div v-if="shown" class="td-block">
-        <div class="td-name"><em>A</em><sup>T</sup></div>
+        <div class="td-name">
+          <em>A</em><sup>T</sup>
+        </div>
         <div class="td-matrix td-matrix--t" aria-label="Транспонированная матрица A размера n на m, строки A стали её столбцами">
           <span
             v-for="(cell, k) in cellsT" :key="'t' + k"
