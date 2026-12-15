@@ -30,6 +30,16 @@ import MatrixScale from './components/MatrixScale.vue'
 import MatMulStepper from './components/MatMulStepper.vue'
 import MatrixCompose from './components/MatrixCompose.vue'
 import DeterminantExplorer from './components/DeterminantExplorer.vue'
+import GaussStepper from './components/GaussStepper.vue'
+import SystemLines from './components/SystemLines.vue'
+import InverseExplorer from './components/InverseExplorer.vue'
+import KernelExplorer from './components/KernelExplorer.vue'
+import ProjectionExplorer from './components/ProjectionExplorer.vue'
+import LeastSquaresFit from './components/LeastSquaresFit.vue'
+import EigenExplorer from './components/EigenExplorer.vue'
+import PowerSteps from './components/PowerSteps.vue'
+import SvdSteps from './components/SvdSteps.vue'
+import PcaExplorer from './components/PcaExplorer.vue'
 
 const PythonExercisePage = defineAsyncComponent(
   () => import('./features/python-exercises/components/PythonExercisePage.vue'),
@@ -67,6 +77,16 @@ export default {
     app.component('MatMulStepper', MatMulStepper)
     app.component('MatrixCompose', MatrixCompose)
     app.component('DeterminantExplorer', DeterminantExplorer)
+    app.component('GaussStepper', GaussStepper)
+    app.component('SystemLines', SystemLines)
+    app.component('InverseExplorer', InverseExplorer)
+    app.component('KernelExplorer', KernelExplorer)
+    app.component('ProjectionExplorer', ProjectionExplorer)
+    app.component('LeastSquaresFit', LeastSquaresFit)
+    app.component('EigenExplorer', EigenExplorer)
+    app.component('PowerSteps', PowerSteps)
+    app.component('SvdSteps', SvdSteps)
+    app.component('PcaExplorer', PcaExplorer)
     app.component('PythonExercisePage', PythonExercisePage)
     app.component('PracticeCatalog', PracticeCatalog)
   },
