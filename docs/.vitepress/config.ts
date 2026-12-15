@@ -52,6 +52,8 @@ export default defineConfig({
             { text: '11. Нормы и метрики', link: '/chapters/linear-algebra/11-vector-norms' },
             { text: '12. Пространство, span и размерность', link: '/chapters/linear-algebra/12-span-dependence-dimension' },
             { text: '13. Введение в матрицы', link: '/chapters/linear-algebra/13-matrices' },
+            { text: '14. Умножение матриц', link: '/chapters/linear-algebra/14-matrix-multiplication' },
+            { text: '15. Определитель', link: '/chapters/linear-algebra/15-determinant' },
           ],
         },
       ],
