@@ -49,6 +49,7 @@ dev/              # планы и спецификации
 | `<FunctionPlot fn="sin(x)" xRange="[-5,5]" />` | Интерактивный график функции |
 | `<Quiz lessonId="linear-algebra/vectors" />` | Статический квиз из JSON |
 | `<QuizAI lessonId="..." title="..." :tags="[...]" />` | AI-генерируемый квиз (требует API-сервера) |
+| `<Lab>`, `<LabStep>`, `<LabCode>` | Лаборатория: исследовательский вопрос, шаги со сверкой ответа, ячейки Python с рисунками, вывод. Пример и правила — [dev/features/labs.md](dev/features/labs.md) |
 | `<PythonExercisePage exercise-id="normalize-array" />` | Практика Python/NumPy в браузере через Pyodide |
 
 ## Проверки проекта

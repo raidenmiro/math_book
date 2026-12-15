@@ -30,6 +30,8 @@ import MatrixScale from './components/MatrixScale.vue'
 import MatMulStepper from './components/MatMulStepper.vue'
 import MatrixCompose from './components/MatrixCompose.vue'
 import DeterminantExplorer from './components/DeterminantExplorer.vue'
+import Lab from './features/labs/Lab.vue'
+import LabStep from './features/labs/LabStep.vue'
 import GaussStepper from './components/GaussStepper.vue'
 import SystemLines from './components/SystemLines.vue'
 import InverseExplorer from './components/InverseExplorer.vue'
@@ -44,6 +46,8 @@ import PcaExplorer from './components/PcaExplorer.vue'
 const PythonExercisePage = defineAsyncComponent(
   () => import('./features/python-exercises/components/PythonExercisePage.vue'),
 )
+// Ячейка Python тянет клиент worker, поэтому грузится отдельно.
+const LabCode = defineAsyncComponent(() => import('./features/labs/LabCode.vue'))
 const PracticeCatalog = defineAsyncComponent(
   () => import('./features/python-exercises/components/PracticeCatalog.vue'),
 )
@@ -77,6 +81,9 @@ export default {
     app.component('MatMulStepper', MatMulStepper)
     app.component('MatrixCompose', MatrixCompose)
     app.component('DeterminantExplorer', DeterminantExplorer)
+    app.component('Lab', Lab)
+    app.component('LabStep', LabStep)
+    app.component('LabCode', LabCode)
     app.component('GaussStepper', GaussStepper)
     app.component('SystemLines', SystemLines)
     app.component('InverseExplorer', InverseExplorer)
