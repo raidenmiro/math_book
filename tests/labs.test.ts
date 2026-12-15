@@ -70,6 +70,17 @@ describe('рисунки лаборатории', () => {
     expect(bars.text()).toContain('nan')
   })
 
+  it('рисует прямые поверх точек', () => {
+    const fit = mount(LabFigure, {
+      props: { figure: { kind: 'plane', title: '', items: [
+        { type: 'point', x: 1, y: 14, label: '' },
+        { type: 'point', x: 5, y: 59, label: '' },
+      ], lines: [{ a: 10.2, b: 3.6, label: 'МНК' }] } },
+    })
+    expect(fit.findAll('.lab-fit line')).toHaveLength(1)
+    expect(fit.text()).toContain('МНК')
+  })
+
   it('протокол принимает рисунки и отвергает битые', () => {
     const ok = { requestId: 'r', type: 'run-result', payload: {
       durationMs: 1, stdout: '', stderr: '',
@@ -78,6 +89,10 @@ describe('рисунки лаборатории', () => {
     expect(isWorkerResponse(ok)).toBe(true)
     const bad = { ...ok, payload: { ...ok.payload, figures: [{ kind: 'bars', title: '', labels: ['a'], values: [] }] } }
     expect(isWorkerResponse(bad)).toBe(false)
+    const badLine = { ...ok, payload: { ...ok.payload, figures: [
+      { kind: 'plane', title: '', items: [], lines: [{ a: 1, b: null, label: '' }] },
+    ] } }
+    expect(isWorkerResponse(badLine)).toBe(false)
   })
 
   it('раннер даёт коду vectors, points и bars', () => {

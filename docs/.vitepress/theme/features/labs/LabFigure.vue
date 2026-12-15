@@ -15,26 +15,35 @@
         <line v-for="x in plane.xTicks" :key="`gx${x}`" :x1="plane.sx(x)" :x2="plane.sx(x)" :y1="0" :y2="plane.h" />
         <line v-for="y in plane.yTicks" :key="`gy${y}`" :x1="0" :x2="plane.w" :y1="plane.sy(y)" :y2="plane.sy(y)" />
       </g>
-      <line class="lab-axis" :x1="0" :x2="plane.w" :y1="plane.sy(0)" :y2="plane.sy(0)" />
-      <line class="lab-axis" :x1="plane.sx(0)" :x2="plane.sx(0)" :y1="0" :y2="plane.h" />
+      <line class="lab-axis" :x1="0" :x2="plane.w" :y1="plane.axisX" :y2="plane.axisX" />
+      <line class="lab-axis" :x1="plane.axisY" :x2="plane.axisY" :y1="0" :y2="plane.h" />
       <text
-        v-for="x in plane.xTicks.filter((t) => t !== 0)"
+        v-for="x in plane.xTicks.filter((t) => plane && Math.abs(plane.sx(t) - plane.axisY) > 12)"
         :key="`tx${x}`"
         class="lab-tick"
         :x="plane.sx(x)"
-        :y="Math.min(plane.h - 4, plane.sy(0) + 12)"
+        :y="Math.min(plane.h - 4, plane.axisX + 12)"
         text-anchor="middle"
       >{{ fmt(x) }}</text>
       <text
-        v-for="y in plane.yTicks.filter((t) => t !== 0)"
+        v-for="y in plane.yTicks.filter((t) => plane && Math.abs(plane.sy(t) - plane.axisX) > 10)"
         :key="`ty${y}`"
         class="lab-tick"
-        :x="Math.max(4, plane.sx(0) - 5)"
+        :x="Math.max(4, plane.axisY - 5)"
         :y="plane.sy(y) + 3"
-        :text-anchor="plane.sx(0) - 5 < 4 ? 'start' : 'end'"
+        :text-anchor="plane.axisY - 5 < 4 ? 'start' : 'end'"
       >{{ fmt(y) }}</text>
 
-      <g v-for="(item, i) in plane.items" :key="i" :class="['lab-item', colorClass(i)]">
+      <defs>
+        <clipPath :id="clipId">
+          <rect x="0" y="0" :width="plane.w" :height="plane.h" />
+        </clipPath>
+      </defs>
+      <g v-for="(l, i) in plane.lines" :key="`l${i}`" :class="['lab-item', 'lab-fit', colorClass(i + 1)]">
+        <line :x1="l.x1" :y1="l.y1" :x2="l.x2" :y2="l.y2" :clip-path="`url(#${clipId})`" />
+        <text v-if="l.label" class="lab-label" :x="l.lx" :y="l.ly" text-anchor="end">{{ l.label }}</text>
+      </g>
+      <g v-for="(item, i) in plane.items" :key="i" :class="['lab-item', colorClass(item.type === 'point' ? 0 : i)]">
         <template v-if="item.type === 'arrow'">
           <line :x1="plane.sx(0)" :y1="plane.sy(0)" :x2="item.tipX" :y2="item.tipY" />
           <polygon :points="item.head" />
@@ -69,10 +78,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import type { LabFigure } from '../python-exercises/types'
 
 const props = defineProps<{ figure: LabFigure }>()
+const clipId = `lab-clip-${useId()}`
 
 const COLORS = ['ig-c-brand', 'ig-c-green', 'ig-c-warning', 'ig-c-red', 'ig-c-indigo']
 function colorClass(i: number) {
@@ -103,49 +113,75 @@ function ticks(lo: number, hi: number, step: number): number[] {
 const plane = computed(() => {
   if (props.figure.kind !== 'plane') return undefined
   const src = props.figure.items
-  const xs = [0, ...src.map((p) => p.x)]
-  const ys = [0, ...src.map((p) => p.y)]
+  const lines = props.figure.lines ?? []
+  // Есть стрелки — масштаб по осям одинаковый и начало координат в кадре, иначе углы врут.
+  // Только точки (например, данные для регрессии) — каждая ось подгоняется под данные.
+  const equal = src.some((p) => p.type === 'arrow') || src.length === 0
+  const xs = src.map((p) => p.x)
+  const ys = src.map((p) => p.y)
+  if (equal) { xs.push(0); ys.push(0) }
   let [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-  const span = Math.max(x1 - x0, y1 - y0) || 1
-  const pad = span * 0.14
-  x0 -= pad; x1 += pad; y0 -= pad; y1 += pad
-  // Одинаковый масштаб по осям, иначе углы между векторами врут.
   const w = 360
-  const scale = w / (x1 - x0)
-  let h = (y1 - y0) * scale
-  if (h < 200) {
-    const extra = (200 / scale - (y1 - y0)) / 2
-    y0 -= extra; y1 += extra; h = 200
-  } else if (h > 420) {
-    const s2 = 420 / (y1 - y0)
-    const extra = (w / s2 - (x1 - x0)) / 2
-    x0 -= extra; x1 += extra
-    return build(x0, x1, y0, y1, w, 420, s2)
-  }
-  return build(x0, x1, y0, y1, w, h, scale)
-
-  function build(xa: number, xb: number, ya: number, yb: number, width: number, height: number, k: number) {
-    const sx = (x: number) => (x - xa) * k
-    const sy = (y: number) => height - (y - ya) * k
-    const step = niceStep(Math.max(xb - xa, yb - ya))
-    const items = src.map((p) => {
-      const px = sx(p.x); const py = sy(p.y)
-      const ox = sx(0); const oy = sy(0)
-      const len = Math.hypot(px - ox, py - oy)
-      const ux = len ? (px - ox) / len : 0
-      const uy = len ? (py - oy) / len : 0
-      const headLen = Math.min(10, len * 0.5)
-      const bx = px - ux * headLen
-      const by = py - uy * headLen
-      const head = `${px},${py} ${bx - uy * 4.5},${by + ux * 4.5} ${bx + uy * 4.5},${by - ux * 4.5}`
-      const dx = p.type === 'arrow' ? (ux < -0.3 ? -8 : 8) : 7
-      const dy = p.type === 'arrow' ? (uy > 0.3 ? 14 : -6) : -7
-      return { ...p, tipX: bx, tipY: by, head, dx, dy }
-    })
-    return {
-      w: width, h: height, sx, sy, items,
-      xTicks: ticks(xa, xb, step), yTicks: ticks(ya, yb, step),
+  let h: number
+  let kx: number
+  let ky: number
+  if (equal) {
+    const pad = (Math.max(x1 - x0, y1 - y0) || 1) * 0.14
+    x0 -= pad; x1 += pad; y0 -= pad; y1 += pad
+    kx = w / (x1 - x0)
+    h = (y1 - y0) * kx
+    if (h < 200) {
+      const extra = (200 / kx - (y1 - y0)) / 2
+      y0 -= extra; y1 += extra; h = 200
+    } else if (h > 420) {
+      kx = 420 / (y1 - y0)
+      const extra = (w / kx - (x1 - x0)) / 2
+      x0 -= extra; x1 += extra; h = 420
     }
+    ky = kx
+  } else {
+    const px = (x1 - x0 || 1) * 0.1
+    const py = (y1 - y0 || 1) * 0.12
+    x0 -= px; x1 += px; y0 -= py; y1 += py
+    h = 260
+    kx = w / (x1 - x0)
+    ky = h / (y1 - y0)
+  }
+  const [xa, ya] = [x0, y0]
+  const sx = (x: number) => (x - xa) * kx
+  const sy = (y: number) => h - (y - ya) * ky
+  const xStep = niceStep(equal ? Math.max(x1 - x0, y1 - y0) : x1 - x0)
+  const yStep = equal ? xStep : niceStep(y1 - y0)
+  const ax = Math.min(Math.max(0, x0), x1)
+  const ay = Math.min(Math.max(0, y0), y1)
+
+  const items = src.map((p) => {
+    const px = sx(p.x); const py = sy(p.y)
+    const ox = sx(0); const oy = sy(0)
+    const len = Math.hypot(px - ox, py - oy)
+    const ux = len ? (px - ox) / len : 0
+    const uy = len ? (py - oy) / len : 0
+    const headLen = Math.min(10, len * 0.5)
+    const bx = px - ux * headLen
+    const by = py - uy * headLen
+    const head = `${px},${py} ${bx - uy * 4.5},${by + ux * 4.5} ${bx + uy * 4.5},${by - ux * 4.5}`
+    const dx = p.type === 'arrow' ? (ux < -0.3 ? -8 : 8) : 7
+    const dy = p.type === 'arrow' ? (uy > 0.3 ? 14 : -6) : -7
+    return { ...p, tipX: bx, tipY: by, head, dx, dy }
+  })
+
+  const drawnLines = lines.map((l) => {
+    const yAt = (x: number) => l.a + l.b * x
+    // Подпись у правого края, но внутри кадра.
+    const lx = x1 - (x1 - x0) * 0.02
+    const ly = Math.min(Math.max(yAt(lx), y0 + (y1 - y0) * 0.06), y1 - (y1 - y0) * 0.04)
+    return { ...l, x1: sx(x0), y1: sy(yAt(x0)), x2: sx(x1), y2: sy(yAt(x1)), lx: sx(lx), ly: sy(ly) - 6 }
+  })
+
+  return {
+    w, h, sx, sy, items, lines: drawnLines,
+    axisX: sy(ay), axisY: sx(ax),
+    xTicks: ticks(x0, x1, xStep), yTicks: ticks(y0, y1, yStep),
   }
 })
 
@@ -193,6 +229,7 @@ figcaption {
 .lab-axis { stroke: var(--vp-c-text-3); stroke-width: 1; }
 .lab-tick { fill: var(--vp-c-text-3); font-size: 9px; font-variant-numeric: tabular-nums; }
 .lab-item line { stroke: var(--ig-c); stroke-width: 2.4; stroke-linecap: round; }
+.lab-fit line { stroke-width: 1.8; stroke-dasharray: none; }
 .lab-item polygon,
 .lab-item circle { fill: var(--ig-c); }
 .lab-item circle { stroke: var(--vp-c-bg); stroke-width: 1.5; }

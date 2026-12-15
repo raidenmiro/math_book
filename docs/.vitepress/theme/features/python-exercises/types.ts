@@ -42,9 +42,16 @@ export type LabPlaneItem = {
   label: string
 }
 
+/** Прямая y = a + b·x поверх точек (например, подогнанная регрессия). */
+export type LabPlaneLine = {
+  a: number
+  b: number
+  label: string
+}
+
 /** Рисунок, который код лаборатории попросил через vectors(), points() или bars(). */
 export type LabFigure =
-  | { kind: 'plane'; title: string; items: LabPlaneItem[] }
+  | { kind: 'plane'; title: string; items: LabPlaneItem[]; lines?: LabPlaneLine[] }
   | { kind: 'bars'; title: string; labels: string[]; values: (number | null)[] }
 
 export type ExerciseRunResult = {
