@@ -91,9 +91,10 @@ $$
 Скалярное произведение должно обратиться в ноль:
 
 $$
-c \cdot 2 + 6 \cdot (-3) = 2c - 18 = 0
-\quad\Longrightarrow\quad
+\begin{gathered}
+c \cdot 2 + 6 \cdot (-3) = 2c - 18 = 0, \\
 c = 9.
+\end{gathered}
 $$
 
 Проверка: $(9,\; 6) \cdot (2,\; -3) = 18 - 18 = 0$. Ответ: $9$.
@@ -161,7 +162,10 @@ $$
 Перемножаем покомпонентно и складываем:
 
 $$
-\mathbf{a} \cdot \mathbf{b} = 2 \cdot 1 + (-1) \cdot 4 + 3 \cdot 2 = 2 - 4 + 6 = 4.
+\begin{aligned}
+\mathbf{a} \cdot \mathbf{b} &= 2 \cdot 1 + (-1) \cdot 4 + 3 \cdot 2 \\
+&= 2 - 4 + 6 = 4.
+\end{aligned}
 $$
 
 Результат — одно число, не вектор: произведение потому и называется скалярным. Ответ: $4$.
@@ -208,11 +212,11 @@ $$
 Считаем произведение и норму:
 
 $$
-\mathbf{a} \cdot \mathbf{b} = 3 \cdot 5 + 4 \cdot 0 = 15,
-\qquad
-\|\mathbf{b}\| = 5,
-\qquad
+\begin{gathered}
+\mathbf{a} \cdot \mathbf{b} = 3 \cdot 5 + 4 \cdot 0 = 15, \\
+\|\mathbf{b}\| = 5, \\
 \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{b}\|} = \frac{15}{5} = 3.
+\end{gathered}
 $$
 
 Ответ можно увидеть и без формулы: $\mathbf{b}$ смотрит вдоль оси $x$, поэтому «тень» вектора $(3,\; 4)$ на это направление — просто его первая координата. Ответ: $3$.
