@@ -133,11 +133,13 @@ $$
 Каждая клетка — строка $A$ на столбец $B$:
 
 $$
-AB = \begin{pmatrix}
-1\cdot 0 + 2\cdot 1 & 1\cdot 1 + 2\cdot 2\\
-3\cdot 0 + 0\cdot 1 & 3\cdot 1 + 0\cdot 2
-\end{pmatrix}
-= \begin{pmatrix}2 & 5\\ 0 & 3\end{pmatrix}.
+\begin{aligned}
+AB &= \begin{pmatrix}
+0 + 2 & 1 + 4\\
+0 + 0 & 3 + 0
+\end{pmatrix}\\
+&= \begin{pmatrix}2 & 5\\ 0 & 3\end{pmatrix}.
+\end{aligned}
 $$
 
 Проверка по столбцам: первый столбец $B$ — это $(0, 1)$, и $A$ отправляет его в $0 \cdot (1, 3) + 1 \cdot (2, 0) = (2, 0)$. Это и есть первый столбец ответа.
@@ -264,8 +266,10 @@ $$
 Поворот на $180^\circ$ отправляет $\mathbf{e}_1 = (1, 0)$ в $(-1, 0)$, а $\mathbf{e}_2 = (0, 1)$ в $(0, -1)$. Это столбцы:
 
 $$
-R^2 = \begin{pmatrix}0 & -1\\ 1 & 0\end{pmatrix}\begin{pmatrix}0 & -1\\ 1 & 0\end{pmatrix}
-= \begin{pmatrix}-1 & 0\\ 0 & -1\end{pmatrix} = -I.
+\begin{aligned}
+R^2 &= \begin{pmatrix}0 & -1\\ 1 & 0\end{pmatrix}\begin{pmatrix}0 & -1\\ 1 & 0\end{pmatrix}\\
+&= \begin{pmatrix}-1 & 0\\ 0 & -1\end{pmatrix} = -I.
+\end{aligned}
 $$
 
 Это та же матрица, что $kI$ при $k = -1$ из разминки: разворот на $180^\circ$. Ответ: $(-1,\; 0,\; 0,\; -1)$.
@@ -302,9 +306,10 @@ $$
 <template #solution>
 
 $$
-\underset{1000\times 20}{X}\cdot\underset{20\times 64}{W_1} = \underset{1000\times 64}{XW_1},
-\qquad
+\begin{gathered}
+\underset{1000\times 20}{X}\cdot\underset{20\times 64}{W_1} = \underset{1000\times 64}{XW_1},\\
 \underset{1000\times 64}{XW_1}\cdot\underset{64\times 1}{W_2} = \underset{1000\times 1}{XW_1W_2}.
+\end{gathered}
 $$
 
 По одному числу на каждый объект: сеть выдаёт один прогноз на строку. Ответ: $1000 \times 1$.
