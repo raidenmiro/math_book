@@ -83,6 +83,12 @@ export default defineConfig({
           text: 'Теория вероятностей',
           items: [
             { text: 'Обзор раздела', link: '/chapters/probability/' },
+            { text: '1. Вероятность и события', link: '/chapters/probability/01-events' },
+            { text: '2. Условная вероятность', link: '/chapters/probability/02-conditional-probability' },
+            { text: '3. Формула Байеса', link: '/chapters/probability/03-bayes' },
+            { text: '4. Случайные величины и распределения', link: '/chapters/probability/04-distributions' },
+            { text: '5. Ожидание и дисперсия', link: '/chapters/probability/05-expectation-variance' },
+            { text: '6. Нормальное распределение', link: '/chapters/probability/06-normal-distribution' },
           ],
         },
       ],

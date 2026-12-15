@@ -50,6 +50,12 @@ import GradientMap from './components/GradientMap.vue'
 import Descent1D from './components/Descent1D.vue'
 import Descent2D from './components/Descent2D.vue'
 import RegressionDescent from './components/RegressionDescent.vue'
+import FrequencyRun from './components/FrequencyRun.vue'
+import ConditionalSquare from './components/ConditionalSquare.vue'
+import BayesGrid from './components/BayesGrid.vue'
+import DistributionBars from './components/DistributionBars.vue'
+import ExpectationBalance from './components/ExpectationBalance.vue'
+import DensityArea from './components/DensityArea.vue'
 
 const PythonExercisePage = defineAsyncComponent(
   () => import('./features/python-exercises/components/PythonExercisePage.vue'),
@@ -110,6 +116,12 @@ export default {
     app.component('Descent1D', Descent1D)
     app.component('Descent2D', Descent2D)
     app.component('RegressionDescent', RegressionDescent)
+    app.component('FrequencyRun', FrequencyRun)
+    app.component('ConditionalSquare', ConditionalSquare)
+    app.component('BayesGrid', BayesGrid)
+    app.component('DistributionBars', DistributionBars)
+    app.component('ExpectationBalance', ExpectationBalance)
+    app.component('DensityArea', DensityArea)
     app.component('PythonExercisePage', PythonExercisePage)
     app.component('PracticeCatalog', PracticeCatalog)
   },
