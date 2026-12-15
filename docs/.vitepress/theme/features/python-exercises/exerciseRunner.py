@@ -230,6 +230,83 @@ _test_helpers: dict[str, _Any] = {
 }
 
 
+# --- Рисунки для лабораторий ------------------------------------------------
+# Пользовательский код вызывает vectors(), points() и bars(); каждый вызов
+# добавляет одно описание рисунка в JSON. Рисует их Vue (LabFigure.vue),
+# matplotlib в браузер не грузим.
+_MAX_FIGURES = 8
+_MAX_FIGURE_ITEMS = 400
+
+
+def _finite_or_none(value: _Any) -> float | None:
+    number = float(value)
+    return number if _np.isfinite(number) else None
+
+
+def _label_list(labels: _Any, count: int) -> list[str]:
+    if labels is None:
+        return ["" for _ in range(count)]
+    labels = [str(label) for label in labels]
+    if len(labels) != count:
+        raise ValueError(f"Подписей {len(labels)}, а объектов {count}.")
+    return [_clip(label, 40) for label in labels]
+
+
+def _as_points(data: _Any, name: str) -> _Any:
+    array = _np.asarray(data, dtype=float)
+    if array.ndim == 1:
+        array = array.reshape(1, -1)
+    if array.ndim != 2 or array.shape[1] != 2:
+        raise ValueError(
+            f"{name}() рисует на плоскости: нужны пары (x, y), а пришла форма {array.shape}."
+        )
+    if array.shape[0] > _MAX_FIGURE_ITEMS:
+        raise ValueError(f"{name}(): не больше {_MAX_FIGURE_ITEMS} объектов на рисунке.")
+    return array
+
+
+def _make_figure_helpers(figures: list[dict[str, _Any]]) -> dict[str, _Any]:
+    def add(figure: dict[str, _Any]) -> None:
+        if len(figures) >= _MAX_FIGURES:
+            raise RuntimeError(f"Не больше {_MAX_FIGURES} рисунков за один запуск.")
+        figures.append(figure)
+
+    def plane(kind: str, data: _Any, labels: _Any, title: _Any, name: str) -> None:
+        array = _as_points(data, name)
+        names = _label_list(labels, array.shape[0])
+        items = []
+        for (x, y), label in zip(array, names):
+            fx, fy = _finite_or_none(x), _finite_or_none(y)
+            if fx is None or fy is None:
+                continue
+            items.append({"type": kind, "x": fx, "y": fy, "label": label})
+        add({"kind": "plane", "title": _clip(title or "", 120), "items": items})
+
+    def vectors(*vs: _Any, labels: _Any = None, title: _Any = None) -> None:
+        """Стрелки из начала координат: vectors(a, b) или vectors(M) для строк M."""
+        data = vs[0] if len(vs) == 1 else _np.vstack([_np.asarray(v, dtype=float) for v in vs])
+        plane("arrow", data, labels, title, "vectors")
+
+    def points(P: _Any, labels: _Any = None, title: _Any = None) -> None:
+        """Точки на плоскости: строки P — это пары (x, y)."""
+        plane("point", P, labels, title, "points")
+
+    def bars(values: _Any, labels: _Any = None, title: _Any = None) -> None:
+        """Горизонтальные столбики: по одному на каждое число."""
+        array = _np.asarray(values, dtype=float).reshape(-1)
+        if array.size > 60:
+            raise ValueError("bars(): не больше 60 столбиков.")
+        names = _label_list(labels, array.size)
+        add({
+            "kind": "bars",
+            "title": _clip(title or "", 120),
+            "labels": names,
+            "values": [_finite_or_none(v) for v in array],
+        })
+
+    return {"vectors": vectors, "points": points, "bars": bars}
+
+
 def _elapsed_ms(started: float) -> float:
     return (_time.perf_counter() - started) * 1000
 
@@ -293,15 +370,20 @@ def _execute(payload: dict[str, _Any]) -> dict[str, _Any]:
         "__name__": "__exercise__",
         "__builtins__": _safe_builtins(),
     }
+    figures: list[dict[str, _Any]] = []
+    user_namespace.update(_make_figure_helpers(figures))
 
     try:
         compiled = compile(payload["code"], "<user-code>", "exec")
         exec(compiled, user_namespace, user_namespace)
     except BaseException as error:
-        return _failed_run(started, error)
+        failed = _failed_run(started, error)
+        if payload["mode"] == "run":
+            failed["figures"] = figures
+        return failed
 
     if payload["mode"] == "run":
-        return {"durationMs": _elapsed_ms(started)}
+        return {"durationMs": _elapsed_ms(started), "figures": figures}
 
     entry_point = payload.get("entryPoint")
     if entry_point and not callable(user_namespace.get(entry_point)):

@@ -1,10 +1,10 @@
 <template>
   <div class="python-editor-shell" :class="{ 'is-disabled': disabled }">
     <div class="editor-header">
-      <span class="editor-filename">solution.py</span>
+      <span class="editor-filename">{{ filename ?? 'solution.py' }}</span>
       <span class="editor-language">Python 3 · NumPy</span>
     </div>
-    <div ref="editorElement" class="python-editor" aria-label="Редактор решения на Python"></div>
+    <div ref="editorElement" class="python-editor" :style="height ? { height } : undefined" aria-label="Редактор решения на Python"></div>
     <div v-if="loading" class="editor-loading" role="status">Загружаем редактор…</div>
     <div v-if="loadError" class="editor-error" role="alert">{{ loadError }}</div>
   </div>
@@ -15,7 +15,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
 import type * as Monaco from 'monaco-editor/esm/vs/editor/editor.api'
 
-const props = defineProps<{ modelValue: string; disabled?: boolean }>()
+const props = defineProps<{ modelValue: string; disabled?: boolean; filename?: string; height?: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const editorElement = ref<HTMLElement>()

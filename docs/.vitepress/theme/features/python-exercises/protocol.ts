@@ -1,4 +1,4 @@
-import type { ExerciseCheckResult, ExerciseRunResult, PythonExerciseTest } from './types'
+import type { ExerciseCheckResult, ExerciseRunResult, LabFigure, PythonExerciseTest } from './types'
 
 export type WorkerRequest =
   | { requestId: string; type: 'initialize' }
@@ -96,8 +96,32 @@ function isRunResult(value: unknown): value is ExerciseRunResult {
     typeof value.durationMs === 'number' &&
     typeof value.stdout === 'string' &&
     typeof value.stderr === 'string' &&
-    (value.error === undefined || isSerializedError(value.error))
+    (value.error === undefined || isSerializedError(value.error)) &&
+    (value.figures === undefined || (Array.isArray(value.figures) && value.figures.every(isLabFigure)))
   )
+}
+
+export function isLabFigure(value: unknown): value is LabFigure {
+  if (!isRecord(value) || typeof value.title !== 'string') return false
+  if (value.kind === 'bars') {
+    return (
+      Array.isArray(value.labels) &&
+      Array.isArray(value.values) &&
+      value.labels.length === value.values.length &&
+      value.labels.every((label) => typeof label === 'string') &&
+      value.values.every((v) => v === null || (typeof v === 'number' && Number.isFinite(v)))
+    )
+  }
+  if (value.kind === 'plane') {
+    return Array.isArray(value.items) && value.items.every((item) =>
+      isRecord(item) &&
+      (item.type === 'arrow' || item.type === 'point') &&
+      typeof item.x === 'number' && Number.isFinite(item.x) &&
+      typeof item.y === 'number' && Number.isFinite(item.y) &&
+      typeof item.label === 'string',
+    )
+  }
+  return false
 }
 
 function isCheckResult(value: unknown): value is ExerciseCheckResult {

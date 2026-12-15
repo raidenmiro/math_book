@@ -30,10 +30,14 @@ import MatrixScale from './components/MatrixScale.vue'
 import MatMulStepper from './components/MatMulStepper.vue'
 import MatrixCompose from './components/MatrixCompose.vue'
 import DeterminantExplorer from './components/DeterminantExplorer.vue'
+import Lab from './features/labs/Lab.vue'
+import LabStep from './features/labs/LabStep.vue'
 
 const PythonExercisePage = defineAsyncComponent(
   () => import('./features/python-exercises/components/PythonExercisePage.vue'),
 )
+// Ячейка Python тянет клиент worker, поэтому грузится отдельно.
+const LabCode = defineAsyncComponent(() => import('./features/labs/LabCode.vue'))
 const PracticeCatalog = defineAsyncComponent(
   () => import('./features/python-exercises/components/PracticeCatalog.vue'),
 )
@@ -67,6 +71,9 @@ export default {
     app.component('MatMulStepper', MatMulStepper)
     app.component('MatrixCompose', MatrixCompose)
     app.component('DeterminantExplorer', DeterminantExplorer)
+    app.component('Lab', Lab)
+    app.component('LabStep', LabStep)
+    app.component('LabCode', LabCode)
     app.component('PythonExercisePage', PythonExercisePage)
     app.component('PracticeCatalog', PracticeCatalog)
   },

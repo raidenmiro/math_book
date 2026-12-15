@@ -35,11 +35,24 @@ export type PythonExecutionError = {
   traceback?: string
 }
 
+export type LabPlaneItem = {
+  type: 'arrow' | 'point'
+  x: number
+  y: number
+  label: string
+}
+
+/** Рисунок, который код лаборатории попросил через vectors(), points() или bars(). */
+export type LabFigure =
+  | { kind: 'plane'; title: string; items: LabPlaneItem[] }
+  | { kind: 'bars'; title: string; labels: string[]; values: (number | null)[] }
+
 export type ExerciseRunResult = {
   durationMs: number
   stdout: string
   stderr: string
   error?: PythonExecutionError
+  figures?: LabFigure[]
 }
 
 export type ExerciseTestResult = {
