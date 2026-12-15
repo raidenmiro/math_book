@@ -68,6 +68,13 @@ export default defineConfig({
           text: 'Математический анализ',
           items: [
             { text: 'Обзор раздела', link: '/chapters/calculus/' },
+            { text: '1. Скорость изменения и производная', link: '/chapters/calculus/01-derivative' },
+            { text: '2. Правила дифференцирования', link: '/chapters/calculus/02-derivative-rules' },
+            { text: '3. Цепное правило', link: '/chapters/calculus/03-chain-rule' },
+            { text: '4. Экстремумы', link: '/chapters/calculus/04-extrema' },
+            { text: '5. Частные производные и градиент', link: '/chapters/calculus/05-gradient' },
+            { text: '6. Градиентный спуск', link: '/chapters/calculus/06-gradient-descent' },
+            { text: '7. Как учатся модели', link: '/chapters/calculus/07-training-models' },
           ],
         },
       ],
