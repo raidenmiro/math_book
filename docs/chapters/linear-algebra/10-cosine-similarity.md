@@ -93,9 +93,10 @@ cosine_sim(anna, vera)   # 0.0083 — почти нет общего напра�
 Произведение и нормы:
 
 $$
-\mathbf{a} \cdot \mathbf{b} = 4 \cdot 0 + 0 \cdot 3 + 3 \cdot 4 = 12,
-\qquad
+\begin{gathered}
+\mathbf{a} \cdot \mathbf{b} = 4 \cdot 0 + 0 \cdot 3 + 3 \cdot 4 = 12, \\
 \|\mathbf{a}\| = \|\mathbf{b}\| = 5.
+\end{gathered}
 $$
 
 Собираем формулу:
@@ -132,9 +133,11 @@ $$
 Здесь $\mathbf{b} = -2\mathbf{a}$: тот же вектор, растянутый и развёрнутый в противоположную сторону. Угол между ними $180^\circ$, значит косинус равен $-1$. Формула подтверждает:
 
 $$
+\begin{aligned}
 \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\|\,\|\mathbf{b}\|}
-= \frac{-8 - 2}{\sqrt{5} \cdot \sqrt{20}}
-= \frac{-10}{10} = -1.
+&= \frac{-8 - 2}{\sqrt{5} \cdot \sqrt{20}} \\
+&= \frac{-10}{10} = -1.
+\end{aligned}
 $$
 
 Ответ: $-1$.

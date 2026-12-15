@@ -269,14 +269,15 @@ $$
 Каждой строке — своё скалярное произведение:
 
 $$
-X\mathbf{w}=
+\begin{aligned}
+X\mathbf{w}&=
 \begin{pmatrix}
 40\cdot 0.05+1\cdot 2\\
 60\cdot 0.05+2\cdot 2\\
 90\cdot 0.05+3\cdot 2
-\end{pmatrix}
-=
-\begin{pmatrix}4\\7\\10.5\end{pmatrix}.
+\end{pmatrix} \\
+&= \begin{pmatrix}4\\7\\10.5\end{pmatrix}.
+\end{aligned}
 $$
 
 По столбцам сходится так же: $0.05(40, 60, 90) + 2(1, 2, 3) = (2, 3, 4.5) + (2, 4, 6)$. Ответ: $(4,\; 7,\; 10.5)$.
@@ -342,7 +343,10 @@ $$
 Две порции первого столбца плюс одна порция второго:
 
 $$
-A\mathbf{x} = 2(2,\; 0) + 1(1,\; 3) = (4,\; 0) + (1,\; 3) = (5,\; 3).
+\begin{aligned}
+A\mathbf{x} &= 2(2,\; 0) + 1(1,\; 3) \\
+&= (4,\; 0) + (1,\; 3) = (5,\; 3).
+\end{aligned}
 $$
 
 Геометрически: $\mathbf{x} = 2\mathbf{e}_1 + \mathbf{e}_2$, а матрица сохранила этот рецепт, заменив $\mathbf{e}_1 \to \mathbf{a}_1$, $\mathbf{e}_2 \to \mathbf{a}_2$. Ответ: $(5,\; 3)$.
@@ -379,7 +383,10 @@ $$
 <template #solution>
 
 $$
-A\mathbf{x} = \begin{pmatrix}1\cdot 1 + 2\cdot(-1)\\ 3\cdot 1 + 4\cdot(-1)\end{pmatrix} = \begin{pmatrix}-1\\ -1\end{pmatrix}.
+\begin{aligned}
+A\mathbf{x} &= \begin{pmatrix}1\cdot 1 + 2\cdot(-1)\\ 3\cdot 1 + 4\cdot(-1)\end{pmatrix} \\
+&= \begin{pmatrix}-1\\ -1\end{pmatrix}.
+\end{aligned}
 $$
 
 По столбцам: $1\cdot(1, 3) - 1\cdot(2, 4) = (-1, -1)$ — сходится. Ответ: $(-1,\; -1)$.

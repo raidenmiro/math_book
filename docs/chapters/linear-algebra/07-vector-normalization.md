@@ -169,7 +169,10 @@ $$
 $$
 
 $$
-\hat{\mathbf{v}} = \left(\tfrac{0}{5},\; \tfrac{-3}{5},\; \tfrac{4}{5}\right) = (0,\; -0.6,\; 0.8).
+\begin{aligned}
+\hat{\mathbf{v}} &= \left(\tfrac{0}{5},\; \tfrac{-3}{5},\; \tfrac{4}{5}\right) \\
+&= (0,\; -0.6,\; 0.8).
+\end{aligned}
 $$
 
 Ответ: $(0,\; -0.6,\; 0.8)$.
