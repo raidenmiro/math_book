@@ -20,7 +20,7 @@
       <button class="lab-finding-toggle" type="button" :aria-expanded="findingOpen" @click="findingOpen = !findingOpen">
         {{ findingOpen ? 'Скрыть вывод' : 'Показать вывод' }}
       </button>
-      <span v-if="checkable > 0 && !findingOpen" class="lab-progress">
+      <span v-if="mounted && checkable > 0 && !findingOpen" class="lab-progress">
         Сверено шагов: {{ solvedCount }} из {{ checkable }}
       </span>
       <div v-if="findingOpen" class="lab-finding-body">
@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, provide, ref } from 'vue'
+import { computed, onMounted, provide, ref } from 'vue'
 import { LAB_KEY } from './labContext'
 
 const props = defineProps<{
@@ -43,6 +43,11 @@ const props = defineProps<{
 
 const titleId = computed(() => `lab-${props.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`)
 const findingOpen = ref(false)
+// Шаги регистрируются в setup детей: при SSR к моменту строки прогресса они уже
+// посчитаны, а при гидратации ещё нет. Показываем прогресс только после монтирования,
+// иначе Vue видит расхождение разметки.
+const mounted = ref(false)
+onMounted(() => { mounted.value = true })
 const solved = ref<Record<number, boolean>>({})
 let counter = 0
 

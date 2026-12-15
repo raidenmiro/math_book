@@ -143,3 +143,27 @@
 @media (prefers-reduced-motion: reduce) {
   .ig-scale-fill, .ig-scale-dot, .ig-try li, .ig-try-mark { transition: none; }
 }
+
+/* --- Графики функций (раздел «Математический анализ») ---------------------- */
+.ig-canvas.ig-plot {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  height: auto;
+}
+.ig-plot-grid { stroke: var(--vp-c-divider); stroke-opacity: 0.55; }
+.ig-plot-axis { stroke: var(--vp-c-text-3); stroke-width: 1; }
+.ig-plot-tick { fill: var(--vp-c-text-3); font-size: 9px; font-variant-numeric: tabular-nums; }
+.ig-plot-name { fill: var(--vp-c-text-3); font-size: 11px; }
+.ig-curve { fill: none; stroke: var(--vp-c-text-1); stroke-width: 2; stroke-linejoin: round; }
+.ig-curve--muted { stroke: var(--vp-c-text-3); stroke-width: 1.5; }
+.ig-level { fill: none; stroke: var(--vp-c-text-3); stroke-opacity: 0.55; stroke-width: 1; }
+.ig-level--hi { stroke: var(--vp-c-brand-1); stroke-opacity: 0.5; }
+.ig-dot { fill: var(--vp-c-text-1); stroke: var(--vp-c-bg); stroke-width: 1.5; }
+.ig-knob { fill: var(--vp-c-brand-1); stroke: var(--vp-c-bg); stroke-width: 2; cursor: grab; }
+.ig-plot.is-dragging .ig-knob { cursor: grabbing; }
+.ig-plot--drag { cursor: crosshair; touch-action: none; }
+.ig-figure .ig-row { align-items: center; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.ig-figure .ig-row .ig-btn { margin: 0; }
+.ig-figure .ig-caption-below { margin: 0.6rem 0 0; font-style: normal; font-size: 0.8rem; color: var(--vp-c-text-3); }

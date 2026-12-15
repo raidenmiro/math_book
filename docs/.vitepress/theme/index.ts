@@ -42,6 +42,14 @@ import EigenExplorer from './components/EigenExplorer.vue'
 import PowerSteps from './components/PowerSteps.vue'
 import SvdSteps from './components/SvdSteps.vue'
 import PcaExplorer from './components/PcaExplorer.vue'
+import SecantTangent from './components/SecantTangent.vue'
+import SlopeTracer from './components/SlopeTracer.vue'
+import ChainNudge from './components/ChainNudge.vue'
+import LossMinimum from './components/LossMinimum.vue'
+import GradientMap from './components/GradientMap.vue'
+import Descent1D from './components/Descent1D.vue'
+import Descent2D from './components/Descent2D.vue'
+import RegressionDescent from './components/RegressionDescent.vue'
 
 const PythonExercisePage = defineAsyncComponent(
   () => import('./features/python-exercises/components/PythonExercisePage.vue'),
@@ -94,6 +102,14 @@ export default {
     app.component('PowerSteps', PowerSteps)
     app.component('SvdSteps', SvdSteps)
     app.component('PcaExplorer', PcaExplorer)
+    app.component('SecantTangent', SecantTangent)
+    app.component('SlopeTracer', SlopeTracer)
+    app.component('ChainNudge', ChainNudge)
+    app.component('LossMinimum', LossMinimum)
+    app.component('GradientMap', GradientMap)
+    app.component('Descent1D', Descent1D)
+    app.component('Descent2D', Descent2D)
+    app.component('RegressionDescent', RegressionDescent)
     app.component('PythonExercisePage', PythonExercisePage)
     app.component('PracticeCatalog', PracticeCatalog)
   },
