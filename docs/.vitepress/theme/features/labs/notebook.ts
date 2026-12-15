@@ -6,7 +6,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def _plane(data, labels, title, arrows):
+def _plane(data, labels, title, arrows, lines=None):
     data = np.atleast_2d(np.asarray(data, dtype=float))
     fig, ax = plt.subplots(figsize=(5, 5))
     for i, (x, y) in enumerate(data):
@@ -19,14 +19,21 @@ def _plane(data, labels, title, arrows):
         if labels is not None:
             ax.annotate(str(labels[i]), (x, y), color=color,
                         xytext=(4, 4), textcoords="offset points")
-    lo = np.minimum(data.min(axis=0), 0)
-    hi = np.maximum(data.max(axis=0), 0)
-    pad = (hi - lo).max() * 0.12 or 1
-    ax.set_xlim(lo[0] - pad, hi[0] + pad)
-    ax.set_ylim(lo[1] - pad, hi[1] + pad)
-    ax.set_aspect("equal")
-    ax.axhline(0, color="gray", lw=0.8)
-    ax.axvline(0, color="gray", lw=0.8)
+    if arrows:
+        lo = np.minimum(data.min(axis=0), 0)
+        hi = np.maximum(data.max(axis=0), 0)
+        pad = (hi - lo).max() * 0.12 or 1
+        ax.set_xlim(lo[0] - pad, hi[0] + pad)
+        ax.set_ylim(lo[1] - pad, hi[1] + pad)
+        ax.set_aspect("equal")
+        ax.axhline(0, color="gray", lw=0.8)
+        ax.axvline(0, color="gray", lw=0.8)
+    for j, line in enumerate(lines or []):
+        a, b = line[0], line[1]
+        xs = np.array(ax.get_xlim())
+        ax.plot(xs, a + b * xs, color=f"C{j + 1}", label=line[2] if len(line) > 2 else None)
+    if lines and any(len(line) > 2 for line in lines):
+        ax.legend()
     ax.grid(alpha=0.3)
     if title:
         ax.set_title(title)
@@ -38,8 +45,8 @@ def vectors(*vs, labels=None, title=None):
     _plane(data, labels, title, arrows=True)
 
 
-def points(P, labels=None, title=None):
-    _plane(P, labels, title, arrows=False)
+def points(P, labels=None, title=None, lines=None):
+    _plane(P, labels, title, arrows=False, lines=lines)
 
 
 def bars(values, labels=None, title=None):

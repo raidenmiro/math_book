@@ -271,7 +271,9 @@ def _make_figure_helpers(figures: list[dict[str, _Any]]) -> dict[str, _Any]:
             raise RuntimeError(f"Не больше {_MAX_FIGURES} рисунков за один запуск.")
         figures.append(figure)
 
-    def plane(kind: str, data: _Any, labels: _Any, title: _Any, name: str) -> None:
+    def plane(
+        kind: str, data: _Any, labels: _Any, title: _Any, name: str, lines: _Any = None
+    ) -> None:
         array = _as_points(data, name)
         names = _label_list(labels, array.shape[0])
         items = []
@@ -280,16 +282,31 @@ def _make_figure_helpers(figures: list[dict[str, _Any]]) -> dict[str, _Any]:
             if fx is None or fy is None:
                 continue
             items.append({"type": kind, "x": fx, "y": fy, "label": label})
-        add({"kind": "plane", "title": _clip(title or "", 120), "items": items})
+        figure: dict[str, _Any] = {"kind": "plane", "title": _clip(title or "", 120), "items": items}
+        if lines is not None:
+            figure["lines"] = _lines(lines)
+        add(figure)
+
+    def _lines(lines: _Any) -> list[dict[str, _Any]]:
+        result = []
+        for line in list(lines)[:8]:
+            line = tuple(line)
+            if len(line) not in (2, 3):
+                raise ValueError("lines: каждая прямая — (a, b) или (a, b, подпись) для y = a + b·x.")
+            a, b = _finite_or_none(line[0]), _finite_or_none(line[1])
+            if a is None or b is None:
+                continue
+            result.append({"a": a, "b": b, "label": _clip(line[2], 40) if len(line) == 3 else ""})
+        return result
 
     def vectors(*vs: _Any, labels: _Any = None, title: _Any = None) -> None:
         """Стрелки из начала координат: vectors(a, b) или vectors(M) для строк M."""
         data = vs[0] if len(vs) == 1 else _np.vstack([_np.asarray(v, dtype=float) for v in vs])
         plane("arrow", data, labels, title, "vectors")
 
-    def points(P: _Any, labels: _Any = None, title: _Any = None) -> None:
-        """Точки на плоскости: строки P — это пары (x, y)."""
-        plane("point", P, labels, title, "points")
+    def points(P: _Any, labels: _Any = None, title: _Any = None, lines: _Any = None) -> None:
+        """Точки на плоскости: строки P — пары (x, y). lines=[(a, b, "подпись")] — прямые y = a + b·x."""
+        plane("point", P, labels, title, "points", lines)
 
     def bars(values: _Any, labels: _Any = None, title: _Any = None) -> None:
         """Горизонтальные столбики: по одному на каждое число."""

@@ -113,6 +113,12 @@ export function isLabFigure(value: unknown): value is LabFigure {
     )
   }
   if (value.kind === 'plane') {
+    const lines = value.lines
+    if (lines !== undefined && !(Array.isArray(lines) && lines.every((l) =>
+      isRecord(l) &&
+      typeof l.a === 'number' && Number.isFinite(l.a) &&
+      typeof l.b === 'number' && Number.isFinite(l.b) &&
+      typeof l.label === 'string'))) return false
     return Array.isArray(value.items) && value.items.every((item) =>
       isRecord(item) &&
       (item.type === 'arrow' || item.type === 'point') &&
