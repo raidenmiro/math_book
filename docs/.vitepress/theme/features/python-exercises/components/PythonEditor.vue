@@ -15,7 +15,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
 import type * as Monaco from 'monaco-editor/esm/vs/editor/editor.api'
 
-const props = defineProps<{ modelValue: string; disabled?: boolean; filename?: string; height?: string }>()
+const props = defineProps<{ modelValue: string; disabled?: boolean; filename?: string; height?: string; noWrap?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
 const editorElement = ref<HTMLElement>()
@@ -41,7 +41,7 @@ onMounted(async () => {
       theme: currentTheme(),
       automaticLayout: false,
       minimap: { enabled: false },
-      wordWrap: 'on',
+      wordWrap: props.noWrap ? 'off' : 'on',
       wrappingIndent: 'same',
       fontSize: 14,
       lineHeight: 22,

@@ -8,6 +8,7 @@
       v-model="code"
       :filename="filename"
       :height="editorHeight"
+      no-wrap
       :disabled="running"
     />
 

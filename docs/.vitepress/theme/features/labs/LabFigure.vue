@@ -74,7 +74,7 @@ import type { LabFigure } from '../python-exercises/types'
 
 const props = defineProps<{ figure: LabFigure }>()
 
-const COLORS = ['ig-c-brand', 'ig-c-green', 'ig-c-indigo', 'ig-c-warning', 'ig-c-red']
+const COLORS = ['ig-c-brand', 'ig-c-green', 'ig-c-warning', 'ig-c-red', 'ig-c-indigo']
 function colorClass(i: number) {
   return COLORS[i % COLORS.length]
 }
