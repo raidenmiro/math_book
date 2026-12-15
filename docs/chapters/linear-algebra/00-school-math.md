@@ -90,7 +90,11 @@ $$
 <template #solution>
 
 $$
-2\cdot(-5) = -10, \qquad (-1)\cdot(-3) = 3, \qquad -10 + 3 = -7.
+\begin{gathered}
+2\cdot(-5) = -10, \\
+(-1)\cdot(-3) = 3, \\
+-10 + 3 = -7.
+\end{gathered}
 $$
 
 Минус на минус дал плюс. Ответ: $-7$.
@@ -263,7 +267,11 @@ np.sum(x ** 2)        # 14 — короче и быстрее
 <template #solution>
 
 $$
-\sum_{i=1}^{3} a_i b_i = 2\cdot 1 + (-1)\cdot 4 + 3\cdot 2 = 2 - 4 + 6 = 4.
+\begin{aligned}
+\sum_{i=1}^{3} a_i b_i &= 2\cdot 1 + (-1)\cdot 4 \\
+&\quad + 3\cdot 2 \\
+&= 2 - 4 + 6 = 4.
+\end{aligned}
 $$
 
 Эта сумма попарных произведений — будущее скалярное произведение, одна из главных операций в AI. Ответ: $4$.
@@ -308,7 +316,10 @@ $$
 <template #solution>
 
 $$
-\sqrt{(-5)^2 + 12^2} = \sqrt{25 + 144} = \sqrt{169} = 13.
+\begin{aligned}
+\sqrt{(-5)^2 + 12^2} &= \sqrt{25 + 144} \\
+&= \sqrt{169} = 13.
+\end{aligned}
 $$
 
 Ответ: $13$.
