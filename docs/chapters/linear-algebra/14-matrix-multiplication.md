@@ -75,7 +75,7 @@ $$
 W = \begin{pmatrix}0.1 & 0.4\\ 1 & 5\end{pmatrix}.
 $$
 
-<MathTip t="matmul">**Произведение** $XW$</MathTip> — это матрица, в которой каждый столбец $W$ умножен на $X$:
+Тогда <MathTip t="matmul">**произведение** $XW$</MathTip> — это матрица, в которой каждый столбец $W$ умножен на $X$:
 
 $$
 XW = \big(\,X\mathbf{w}_1 \;\big|\; X\mathbf{w}_2\,\big).
